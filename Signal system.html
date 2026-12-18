@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Signals and systems</title>
+<meta name="claude:search" content="An interactive course on signals and systems in three lectures: signal types and complex numbers, time-domain operations with the Dirac impulse and convolution, and Fourier series spectra. Each screen holds one idea with sliders and drag-able figures. Bright, minimal, one concept at a time, usable on phone and tablet. Also called a signals and systems explorer or Fourier series tutorial.">
+<style>
+:root{
+  /* Bright, minimal, one concept per screen. Ink on white, one blue for signals, vermilion for results, teal for secondary traces. */
+  --paper:#ffffff; --wash:#f5f6fa; --ink:#12141c; --text:#2b2f3c; --mute:#5b6174; --faint:#8b91a3;
+  --line:#e8eaf1; --line2:#d3d7e3; --grid:#eef0f6; --ghost:#c3c8d6;
+  --a:#2447ff; --a-soft:rgba(36,71,255,.12); --b:#f2552c; --b-soft:rgba(242,85,44,.13); --c:#0f9f8f; --c-soft:rgba(15,159,143,.15);
+  --b-ink:#b8350f; --c-ink:#0b6f63;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* Signals and systems: bright, minimal, one idea per screen. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--text);font:400 17px/1.6 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--display);color:var(--ink);margin:0;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:3px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1040px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:28px}
+.brand{font:600 17px var(--display);letter-spacing:-.01em;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tabs button,.idx-btn{background:none;border:0;padding:6px 10px;border-radius:6px;cursor:pointer;color:var(--mute);font-size:14px;white-space:nowrap}
+.tabs button:hover,.idx-btn:hover{color:var(--ink);background:var(--wash)}
+.tabs button[aria-current=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--a);border-radius:0}
+.idx-btn{border:1px solid var(--line2)}
+.prog{height:2px;background:transparent}
+.prog i{display:block;height:2px;width:0;background:var(--a);transition:width .25s ease-out}
+
+/* stage */
+main{max-width:1040px;margin:0 auto;padding:56px 24px 96px}
+.step{animation:rise .28s ease-out both}
+@keyframes rise{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{margin:0 0 14px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.step h1{font-size:clamp(30px,5vw,52px);line-height:1.05;font-weight:600;letter-spacing:-.025em;max-width:20ch}
+.lede{margin:20px 0 0;max-width:62ch;font-size:19px;line-height:1.55;color:var(--text)}
+.step p{max-width:62ch}
+.eq{margin:22px 0 0;max-width:100%;overflow-x:auto;overflow-y:hidden;color:var(--ink)}
+.eq .katex-display{margin:.4em 0;text-align:left}
+.eq .katex-display>.katex{text-align:left}
+.note{margin:28px 0 0;max-width:62ch;color:var(--mute);font-size:15.5px}
+.note b,.lede b{color:var(--ink);font-weight:600}
+.try{margin:14px 0 0;font-size:15px;color:var(--mute)}
+.try::before{content:"Try  ";color:var(--a);font-weight:600}
+.defs{display:grid;gap:10px;margin:24px 0 0;max-width:62ch;padding:0;list-style:none}
+.defs li{padding-left:16px;border-left:2px solid var(--line2)}
+
+/* widgets */
+.widget{margin:36px 0 0;display:grid;gap:22px;min-width:0}
+.widget>*{min-width:0}
+.plots{display:grid;gap:14px;min-width:0}
+.plots.c2{grid-template-columns:1fr 1fr}
+.plots.c3{grid-template-columns:repeat(3,1fr)}
+canvas.plot{display:block;width:100%;background:var(--paper);border-top:1px solid var(--line);touch-action:pan-y}
+canvas.plot.drag{touch-action:none;cursor:grab}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 32px;align-items:end}
+.ctl{display:grid;gap:2px;min-width:0}
+.ctl .top{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--mute)}
+.ctl output{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line2);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;border-radius:50%;background:var(--a);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--a)}
+input[type=range]::-moz-range-track{height:2px;background:var(--line2);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--a);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--a)}
+.seg{display:flex;flex-wrap:wrap;gap:2px 20px}
+.seg button{background:none;border:0;padding:5px 0;font-size:14.5px;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{color:var(--ink);font-weight:500;border-bottom-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--a);color:var(--a)}
+.read{font-size:15.5px;line-height:1.7;color:var(--text);min-height:1.7em}
+.read .katex{font-size:1.04em}
+.read .k{color:var(--mute)}
+.read p{margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:2px 12px;border:1px solid var(--line2);border-radius:99px;font-size:13.5px;color:var(--mute)}
+.chip.yes{border-color:var(--c);color:var(--c-ink)}
+.chip.no{border-color:var(--b);color:var(--b-ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mute)}
+.key i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+.key i.dash{border-top-style:dashed}
+.split{display:grid;grid-template-columns:minmax(260px,440px) 1fr;gap:28px;align-items:start}
+.quad{display:grid;grid-template-columns:96px 1fr 1fr;gap:10px 14px}
+.quad .colh{font-size:13.5px;color:var(--mute);padding-bottom:2px}
+.quad .rowh{font-size:13.5px;color:var(--mute);align-self:center}
+.circuit{color:var(--ink);max-width:260px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th,.tbl td{padding:5px 12px 5px 0;text-align:left;border-bottom:1px solid var(--line);font-weight:400;white-space:nowrap}
+.tbl th{color:var(--mute);font-size:13px}
+.scroll-x{overflow-x:auto}
+
+/* home */
+.home h1{max-width:14ch}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:36px;margin-top:56px}
+.toc h2{font-size:15px;letter-spacing:.02em;font-weight:600;margin-bottom:12px;color:var(--ink)}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc button{background:none;border:0;padding:5px 0;text-align:left;cursor:pointer;color:var(--mute);font-size:16px;width:100%}
+.toc button:hover{color:var(--a)}
+.toc .num{display:inline-block;min-width:2.6em;color:var(--faint);font-size:13px}
+.start{margin-top:40px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.go{background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:12px 22px;font-size:16px;font-weight:500;cursor:pointer}
+.go:hover{background:var(--a)}
+.hint{color:var(--mute);font-size:14px}
+kbd{font:500 12px var(--body);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:1px 6px;color:var(--ink)}
+
+/* pager */
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:72px;padding-top:20px;border-top:1px solid var(--line)}
+.pager button{background:none;border:0;padding:6px 0;cursor:pointer;text-align:left;max-width:46%;color:var(--mute);font-size:15px;line-height:1.35}
+.pager button:hover{color:var(--a)}
+.pager small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:2px}
+.pager .nx{text-align:right;margin-left:auto}
+.pager b{font:600 17px var(--display);color:var(--ink);display:block}
+.pager button:hover b{color:var(--a)}
+
+/* index drawer */
+.veil{position:fixed;inset:0;background:rgba(18,20,28,.18);z-index:30}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);background:var(--paper);border-left:1px solid var(--line2);z-index:31;overflow:auto;padding:22px 24px 40px}
+.drawer h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:26px 0 8px;font-family:var(--body);font-weight:500}
+.drawer h2:first-of-type{margin-top:6px}
+.drawer ol{list-style:none;margin:0;padding:0}
+.drawer button.it{display:flex;gap:10px;width:100%;background:none;border:0;padding:6px 0;text-align:left;cursor:pointer;font-size:15.5px;color:var(--text)}
+.drawer button.it:hover{color:var(--a)}
+.drawer button.it[aria-current=true]{color:var(--a);font-weight:500}
+.drawer .num{color:var(--faint);min-width:2.6em;font-size:13px;padding-top:2px}
+.drawer .close{float:right}
+[hidden]{display:none!important}
+
+@media (max-width:760px){
+  body{font-size:16.5px}
+  .bar-in{padding:0 16px;gap:12px}
+  .tabs{gap:0}
+  .tabs button{padding:6px 7px}
+  main{padding:36px 16px 72px}
+  .plots.c2,.plots.c3{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .quad{grid-template-columns:1fr 1fr}
+  .quad .corner{display:none}
+  .quad .rowh{grid-column:1/-1;margin-top:8px}
+  .pager button{max-width:48%}
+}
+@media (max-width:520px){
+  .tabs .long{display:none}
+}
+
+</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <button class="brand" type="button">Signals &amp; Systems</button>
+    <nav class="tabs" aria-label="Lectures">
+      <button type="button" data-lec="1">1<span class="long"> Signals</span></button>
+      <button type="button" data-lec="2">2<span class="long"> Operations</span></button>
+      <button type="button" data-lec="3">3<span class="long"> Spectrum</span></button>
+    </nav>
+    <button class="idx-btn" id="open-idx" type="button">Index</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i></i></div>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<section class="step home" id="s-home" data-lec="0" data-sec="" hidden>
+  <p class="kicker">An interactive course</p>
+  <h1>Signals and systems</h1>
+  <p class="lede">Three lectures, one idea per screen. Drag the points, move the sliders, and watch the mathematics respond.</p>
+  <div class="start">
+    <button class="go" type="button" data-go="l1-signal">Start with Lecture 1</button>
+    <span class="hint">Use the arrows below, or <kbd>←</kbd> <kbd>→</kbd> on a keyboard.</span>
+  </div>
+  <div class="toc">
+    <div><h2>Lecture 1. Signals</h2><ol>
+      <li><button data-go="l1-signal" type="button"><span class="num">1.1</span>What a signal is</button></li>
+      <li><button data-go="l1-kinds" type="button"><span class="num">1.2.1</span>Analog, digital, continuous, discrete</button></li>
+      <li><button data-go="l1-bounded" type="button"><span class="num">1.2.2</span>Bounded and absolutely integrable</button></li>
+      <li><button data-go="l1-periodic" type="button"><span class="num">1.2.4</span>Periodic signals</button></li>
+      <li><button data-go="l1-complex" type="button"><span class="num">1.2.5</span>Complex signals</button></li>
+      <li><button data-go="l1-energy" type="button"><span class="num">1.2.6</span>Energy and power</button></li>
+      <li><button data-go="l1-basic" type="button"><span class="num">1.3</span>Basic signals</button></li>
+    </ol></div>
+    <div><h2>Lecture 2. Operations and the impulse</h2><ol>
+      <li><button data-go="l2-scale" type="button"><span class="num">2.1.1</span>Time scaling</button></li>
+      <li><button data-go="l2-shift" type="button"><span class="num">2.1.2</span>Time shifting</button></li>
+      <li><button data-go="l2-sum" type="button"><span class="num">2.1.3</span>Sum of two signals</button></li>
+      <li><button data-go="l2-product" type="button"><span class="num">2.1.4</span>Product of two signals</button></li>
+      <li><button data-go="l2-conv" type="button"><span class="num">2.1.5</span>Convolution</button></li>
+      <li><button data-go="l2-delta" type="button"><span class="num">2.2</span>The Dirac impulse</button></li>
+      <li><button data-go="l2-comb" type="button"><span class="num">2.2.1</span>The Dirac comb</button></li>
+    </ol></div>
+    <div><h2>Lecture 3. Discrete-frequency spectrum</h2><ol>
+      <li><button data-go="l3-spectrum" type="button"><span class="num">3.1</span>What a spectrum is</button></li>
+      <li><button data-go="l3-cexp" type="button"><span class="num">3.2</span>Spectrum of a sinusoid</button></li>
+      <li><button data-go="l3-negfreq" type="button"><span class="num">3.2.1</span>Negative frequency</button></li>
+      <li><button data-go="l3-series" type="button"><span class="num">3.3.1</span>Fourier series</button></li>
+      <li><button data-go="l3-trig" type="button"><span class="num">3.3.2</span>Trigonometric form</button></li>
+      <li><button data-go="l3-square" type="button"><span class="num">3.3.3</span>Worked examples</button></li>
+    </ol></div>
+  </div>
+</section>
+
+<!-- ============ LECTURE 1 ============ -->
+<section class="step" id="s-l1-signal" data-lec="1" data-sec="1.1" hidden>
+  <p class="kicker">Lecture 1 · 1.1 Signals</p>
+  <h1>What a signal is</h1>
+  <p class="lede">A signal is a time-varying physical phenomenon that carries information: a voltage, a current, a radio wave, light, sound, a mechanical pressure. Write it as a function of time, t, and you have its <b>time-domain representation</b>.</p>
+  <div class="widget" data-w="am"></div>
+  <p class="note">The circuit is an envelope detector. Its input vᵢ(t) is an AM signal, and its output vₒ(t) is the envelope of that signal. Change the time constant to see how well the output follows.</p>
+  <p class="try">making RC very small, then very large.</p>
+</section>
+
+<section class="step" id="s-l1-kinds" data-lec="1" data-sec="1.2.1" hidden>
+  <p class="kicker">Lecture 1 · 1.2.1 Analog and digital signals</p>
+  <h1>Analog, digital, continuous, discrete</h1>
+  <p class="lede">Two separate questions classify a signal. Is time continuous or sampled? Can the value be anything, or only one of a few levels?</p>
+  <ul class="defs">
+    <li><b>Continuous-time</b> x(t): t is a continuous variable, usually drawn as a waveform.</li>
+    <li><b>Analog signal</b>: continuous in time, any value in a range (a, b).</li>
+    <li><b>Digital signal</b>: continuous in time, but only a finite number of levels, with regularly spaced level transitions. Two levels make a binary signal, four a quaternary signal.</li>
+    <li><b>Discrete-time</b> signal: defined only at integer points n, a sequence {…, x₋₁, x₀, x₁, …}. It may arise naturally, such as a daily closing price, or by sampling: xₙ = x(tₙ).</li>
+    <li><b>Digital sequence</b>: a discrete-time signal with a finite set of levels, usually found by quantising an analog sequence.</li>
+  </ul>
+  <div class="widget" data-w="quad"></div>
+  <p class="try">setting 2 levels, then 4, and lowering the sample rate.</p>
+</section>
+
+<section class="step" id="s-l1-bounded" data-lec="1" data-sec="1.2.2" hidden>
+  <p class="kicker">Lecture 1 · 1.2.2 and 1.2.3</p>
+  <h1>Bounded and absolutely integrable</h1>
+  <p class="lede">A signal is <b>bounded</b> if some finite M keeps it between −M and M for all time. It is <b>absolutely integrable</b> if the total area under |x(t)| is finite.</p>
+  <div class="eq">\[ |x(t)|\le M<\infty\ \ \forall t \qquad\qquad \int_{-\infty}^{\infty}|x(t)|\,dt<\infty \]</div>
+  <div class="widget" data-w="bound"></div>
+  <p class="note">The two tests are independent. The sine is bounded but its area keeps growing. The slow-decay signal 1/(1+|t|) is bounded and fades to zero, yet its area still diverges. The ramp fails both.</p>
+</section>
+
+<section class="step" id="s-l1-periodic" data-lec="1" data-sec="1.2.4" hidden>
+  <p class="kicker">Lecture 1 · 1.2.4 Periodic and aperiodic signals</p>
+  <h1>Periodic signals</h1>
+  <p class="lede">A signal is periodic if shifting it by some T leaves it unchanged. The smallest such T is the <b>fundamental period</b> Tₚ. Its reciprocal is the <b>fundamental frequency</b> fₚ in hertz. A signal that is not periodic is aperiodic.</p>
+  <div class="eq">\[ x(t)=x(t+T)\ \ \forall t,\qquad T=T_p,\,2T_p,\,3T_p,\dots\qquad f_p=\frac{1}{T_p} \]</div>
+  <div class="widget" data-w="period"></div>
+  <p class="try">sliding τ across the lower plot: it dips to zero at every multiple of the period.</p>
+</section>
+
+<section class="step" id="s-l1-complex" data-lec="1" data-sec="1.2.5" hidden>
+  <p class="kicker">Lecture 1 · 1.2.5 Real and complex signals</p>
+  <h1>Complex signals</h1>
+  <p class="lede">A real signal has a real value at every instant. A complex signal is z(t) = a(t) + jb(t), with two real parts. At one instant, z is a point on the complex plane: an <b>Argand diagram</b>.</p>
+  <div class="eq">\[ z=a+jb=re^{j\theta},\qquad r=\sqrt{a^2+b^2},\qquad e^{j\theta}=\cos\theta+j\sin\theta \]</div>
+  <div class="widget" data-w="argand"></div>
+  <p class="note">A purely imaginary signal (a = 0) lies on the vertical axis, at ±90°. A real signal (b = 0) lies on the horizontal axis, at 0° or ±180°. The conjugate z* flips every j to −j, which mirrors the point across the real axis.</p>
+  <p class="try">dragging z into each quadrant and reading the angle adjustment.</p>
+</section>
+
+<section class="step" id="s-l1-arith" data-lec="1" data-sec="1.2.5" hidden>
+  <p class="kicker">Lecture 1 · 1.2.5 Arithmetic operations</p>
+  <h1>Complex arithmetic</h1>
+  <p class="lede">Add and subtract in Cartesian form. Multiply and divide in exponential form. Each is the lowest-effort route, and the answers agree.</p>
+  <div class="eq">\[ z_1z_2=r_1r_2\,e^{j(\theta_1+\theta_2)}\qquad \frac{z_1}{z_2}=\frac{r_1}{r_2}\,e^{j(\theta_1-\theta_2)} \]</div>
+  <div class="widget" data-w="carith"></div>
+  <p class="note">Multiplying scales the length and adds the angles. Dividing scales and subtracts. In Cartesian form the same product needs four real multiplications: (a₁a₂ − b₁b₂) + j(a₁b₂ + b₁a₂).</p>
+  <p class="try">dragging z₁ or z₂ and switching the operation.</p>
+</section>
+
+<section class="step" id="s-l1-ex12" data-lec="1" data-sec="Ex 1-2" hidden>
+  <p class="kicker">Lecture 1 · Example 1-2</p>
+  <h1>A complex signal over time</h1>
+  <p class="lede">Write z(t) = (1 − j)e<sup>j2πt</sup> in rectangular and exponential form, and find ∠z(0.5) from each.</p>
+  <div class="widget" data-w="phasor1"></div>
+  <p class="note">At t = 0.5 the rectangular form gives tan⁻¹(1/−1) = −π/4, which is the wrong quadrant. The point is −1 + j, so you must add π to get 3π/4. The exponential form √2 e<sup>j(2πt − π/4)</sup> gives 3π/4 directly.</p>
+</section>
+
+<section class="step" id="s-l1-roots" data-lec="1" data-sec="Ex 1-3" hidden>
+  <p class="kicker">Lecture 1 · Example 1-3</p>
+  <h1>Roots of a complex number</h1>
+  <p class="lede">Adding a whole turn, 2π, to ∠z does not change z. Divide each of those angles by N and you get N distinct roots.</p>
+  <div class="eq">\[ z^{1/N}=|z|^{1/N}\,e^{j(\angle z+2\pi k)/N},\qquad k=0,1,\dots,N-1 \]</div>
+  <div class="widget" data-w="roots"></div>
+  <p class="try">the two presets: 64<sup>1/6</sup> gives 2e<sup>jkπ/3</sup>, and (j81)<sup>1/4</sup> gives 3e<sup>jπ/8</sup>, 3e<sup>j5π/8</sup>, 3e<sup>j9π/8</sup>, 3e<sup>j13π/8</sup>.</p>
+</section>
+
+<section class="step" id="s-l1-energy" data-lec="1" data-sec="1.2.6" hidden>
+  <p class="kicker">Lecture 1 · 1.2.6 Energy and power signals</p>
+  <h1>Energy and power</h1>
+  <p class="lede">Total energy adds up |x|² over all time. Average power is that energy per unit of time, in the limit. A signal is an <b>energy signal</b> if 0 &lt; E &lt; ∞, and a <b>power signal</b> if 0 &lt; P &lt; ∞.</p>
+  <div class="eq">\[ E=\int_{-\infty}^{\infty}|x(t)|^2\,dt \qquad\qquad P=\lim_{\tau\to\infty}\frac{1}{2\tau}\int_{-\tau}^{\tau}|x(t)|^2\,dt \]</div>
+  <div class="widget" data-w="energy"></div>
+  <p class="note">Energy signals have finite E, so their power is 0. Power signals have finite P, so their energy is infinite. A signal can be neither. Every bounded periodic signal is a power signal.</p>
+</section>
+
+<section class="step" id="s-l1-basic" data-lec="1" data-sec="1.3" hidden>
+  <p class="kicker">Lecture 1 · 1.3 Basic signals</p>
+  <h1>Basic signals</h1>
+  <p class="lede">A small set of shapes builds almost everything else: the unit step, sign, rectangle, triangle and sinc, and the two kinds of decaying exponential.</p>
+  <div class="widget" data-w="basic"></div>
+  <p class="try">changing T on the sinc and counting its zero crossings.</p>
+</section>
+
+<section class="step" id="s-l1-sinusoid" data-lec="1" data-sec="1.3 H" hidden>
+  <p class="kicker">Lecture 1 · 1.3 H Sinusoidal signals</p>
+  <h1>Sinusoids</h1>
+  <p class="lede">A sinusoid is a cosine, a sine, or a complex exponential. It has a magnitude A, an angular frequency ω₀, and a phase φ. The quantity ω₀t + φ is the instantaneous phase.</p>
+  <div class="eq">\[ \omega_0=2\pi f_0,\qquad T_0=\frac{2\pi}{\omega_0}=\frac{1}{f_0} \]</div>
+  <div class="widget" data-w="sinus"></div>
+  <p class="note">The real sinusoids are half of a complex exponential plus half of its conjugate. That fact is the starting point of Lecture 3.</p>
+</section>
+
+<!-- ============ LECTURE 2 ============ -->
+<section class="step" id="s-l2-scale" data-lec="2" data-sec="2.1.1" hidden>
+  <p class="kicker">Lecture 2 · 2.1.1 Time-scaling</p>
+  <h1>Time scaling</h1>
+  <p class="lede">Replace t by αt. A factor α above 1 contracts the signal along the time axis. A factor between 0 and 1 expands it. α = −1 reverses it.</p>
+  <div class="eq">\[ x(t)\ \longrightarrow\ x(\alpha t)\qquad\text{(divide the time axis by }\alpha\text{)} \]</div>
+  <div class="widget" data-w="scale"></div>
+  <p class="try">α = −1, 2 and 0.6, the three cases on the slide.</p>
+</section>
+
+<section class="step" id="s-l2-shift" data-lec="2" data-sec="2.1.2" hidden>
+  <p class="kicker">Lecture 2 · 2.1.2 Time-shifting</p>
+  <h1>Time shifting</h1>
+  <p class="lede">Replace t by (t − β). A positive β delays the signal, so it moves right. A negative β advances it, so it moves left. Each point on the time axis gains β.</p>
+  <div class="eq">\[ x(t)\ \longrightarrow\ x(t-\beta) \]</div>
+  <div class="widget" data-w="shift"></div>
+  <p class="try">β = 4 for x(t − 4), then β = −4 for x(t + 4).</p>
+</section>
+
+<section class="step" id="s-l2-ex21" data-lec="2" data-sec="Ex 2-1" hidden>
+  <p class="kicker">Lecture 2 · Example 2-1</p>
+  <h1>Scaling and shifting together</h1>
+  <p class="lede">Given w(t) = t on −2 ≤ t &lt; 4, sketch x(t) = w(t − 1), y(t) = x(−t) and z(t) = y(2t/3), then write z(t) in terms of w(t).</p>
+  <div class="widget" data-w="ex21"></div>
+  <p class="note">Work from the inside out. Each step replaces t in the previous signal, so the substitutions nest: z(t) = w(−⅔t − 1). The order matters, because shifting then scaling is not the same as scaling then shifting.</p>
+</section>
+
+<section class="step" id="s-l2-sum" data-lec="2" data-sec="2.1.3" hidden>
+  <p class="kicker">Lecture 2 · 2.1.3 Sum of 2 signals</p>
+  <h1>Sum of two signals</h1>
+  <p class="lede">The sum is formed by adding the two signals at each time point. Example 2-2 sketches 4 tri(t/8) + 2 tri((t − 6)/4).</p>
+  <div class="widget" data-w="sum"></div>
+  <p class="try">the probe time: the red dot always sits at the sum of the other two.</p>
+</section>
+
+<section class="step" id="s-l2-product" data-lec="2" data-sec="2.1.4" hidden>
+  <p class="kicker">Lecture 2 · 2.1.4 Product of 2 signals</p>
+  <h1>Product of two signals</h1>
+  <p class="lede">The product multiplies the two signals at each time point. With a rectangular y(t), the product keeps only the part of x(t) inside the rectangle: <b>windowing</b>.</p>
+  <div class="widget" data-w="product"></div>
+</section>
+
+<section class="step" id="s-l2-conv" data-lec="2" data-sec="2.1.5" hidden>
+  <p class="kicker">Lecture 2 · 2.1.5 Convolution</p>
+  <h1>Convolution</h1>
+  <p class="lede">To find the output at time t, flip y, slide it by t, multiply it with x, and take the area. Convolution is central to linear time-invariant systems, which the second part of the module covers.</p>
+  <div class="eq">\[ x(t)*y(t)=\int_{-\infty}^{\infty}x(\alpha)\,y(t-\alpha)\,d\alpha \]</div>
+  <div class="widget" data-w="conv"></div>
+  <div class="eq">\[ x*y=y*x\qquad w*(x*y)=(w*x)*y\qquad w*(x+y)=w*x+w*y \]</div>
+  <p class="note">These are the commutative, associative and distributive properties. Press the swap button to see the first one: exchanging x and y gives the same z(t).</p>
+</section>
+
+<section class="step" id="s-l2-delta" data-lec="2" data-sec="2.2" hidden>
+  <p class="kicker">Lecture 2 · 2.2 The Dirac delta function</p>
+  <h1>The Dirac impulse</h1>
+  <p class="lede">The unit impulse is the limit of a rectangle whose area stays 1 as it gets narrower. It is infinite at t = 0, zero elsewhere, and has unit area.</p>
+  <div class="eq">\[ \delta(t)=\begin{cases}\infty,&t=0\\0,&t\ne0\end{cases}\qquad \int_{-\epsilon}^{\epsilon}\delta(t)\,dt=1\ \ \forall\epsilon>0 \]</div>
+  <div class="widget" data-w="delta"></div>
+  <p class="note">In a drawing, the number beside the arrow is the <b>strength</b>, which is the area. The arrowhead means the height is infinite.</p>
+</section>
+
+<section class="step" id="s-l2-sift" data-lec="2" data-sec="2.2" hidden>
+  <p class="kicker">Lecture 2 · 2.2 Properties of δ(t)</p>
+  <h1>Sampling and sifting</h1>
+  <p class="lede">An impulse at λ multiplies a signal and keeps one number: the value of the signal at λ. Integrating then sifts that number out.</p>
+  <div class="widget" data-w="sift"></div>
+  <ul class="defs">
+    <li><b>Symmetry</b>: δ(t) = δ(−t).</li>
+    <li><b>Sampling</b>: x(t)δ(t − λ) = x(λ)δ(t − λ).</li>
+    <li><b>Sifting</b>: the integral of x(t)δ(t − λ) over all t equals x(λ).</li>
+  </ul>
+</section>
+
+<section class="step" id="s-l2-repl" data-lec="2" data-sec="2.2" hidden>
+  <p class="kicker">Lecture 2 · 2.2 Replication, Examples 2-5 and 2-6</p>
+  <h1>Replication</h1>
+  <p class="lede">Convolving a signal with a shifted impulse copies the signal to the impulse's position. The strength of the impulse scales the copy.</p>
+  <div class="eq">\[ x(t)*\delta(t-\lambda)=\int x(\zeta)\,\delta(t-\zeta-\lambda)\,d\zeta=x(t-\lambda) \]</div>
+  <div class="widget" data-w="repl"></div>
+</section>
+
+<section class="step" id="s-l2-comb" data-lec="2" data-sec="2.2.1" hidden>
+  <p class="kicker">Lecture 2 · 2.2.1 The Dirac delta comb</p>
+  <h1>The Dirac comb</h1>
+  <p class="lede">A comb is an endless row of unit impulses, T apart. It is also called the sampling function, because it does two jobs: replicating by convolution, and sampling by multiplication.</p>
+  <div class="widget" data-w="comb"></div>
+</section>
+
+<section class="step" id="s-l2-periodic" data-lec="2" data-sec="Ex 2-7" hidden>
+  <p class="kicker">Lecture 2 · Example 2-7</p>
+  <h1>Periodic signals from a comb</h1>
+  <p class="lede">Convolve any signal with a comb and every impulse drops a copy of it. The result is periodic. The signal is the <b>generating function</b>, and the impulse spacing sets the period.</p>
+  <div class="widget" data-w="pcomb"></div>
+  <p class="note">This is how periodic signals are modelled. It uses the replication property.</p>
+</section>
+
+<section class="step" id="s-l2-sampling" data-lec="2" data-sec="Ex 2-8" hidden>
+  <p class="kicker">Lecture 2 · Example 2-8</p>
+  <h1>Sampled signals from a comb</h1>
+  <p class="lede">Multiply a signal by a comb and each impulse keeps the value of the signal where it stands. The result is a sampled signal, modelled as impulses with strengths x(nTₛ).</p>
+  <div class="widget" data-w="scomb"></div>
+  <p class="note">This is how sampled signals are modelled. It uses the sampling property.</p>
+</section>
+
+<!-- ============ LECTURE 3 ============ -->
+<section class="step" id="s-l3-spectrum" data-lec="3" data-sec="3.1" hidden>
+  <p class="kicker">Lecture 3 · 3.1 What is a spectrum?</p>
+  <h1>What a spectrum is</h1>
+  <p class="lede">A signal can be built from sinusoids, each with its own magnitude, frequency and phase. Plot those against frequency and you have the signal's <b>spectrum</b>. It is usually complex, so it is drawn as two plots: magnitude and phase.</p>
+  <div class="widget" data-w="spec1"></div>
+  <p class="try">turning component 3 on, then moving its frequency.</p>
+</section>
+
+<section class="step" id="s-l3-bands" data-lec="3" data-sec="3.1" hidden>
+  <p class="kicker">Lecture 3 · 3.1 Why the frequency domain helps</p>
+  <h1>Why use frequency</h1>
+  <p class="lede">Some questions are hard in time and easy in frequency. Why are infrared sensors blind to ultraviolet light? Its frequency lies outside the sensor's range. How can Internet and cable TV share one cable? The two signals occupy non-overlapping frequency bands.</p>
+  <div class="widget" data-w="bands"></div>
+  <p class="try">moving signal B until its band touches A's.</p>
+</section>
+
+<section class="step" id="s-l3-cexp" data-lec="3" data-sec="3.2" hidden>
+  <p class="kicker">Lecture 3 · 3.2 Spectrum of a sinusoid</p>
+  <h1>Spectrum of a complex exponential</h1>
+  <p class="lede">The simplest spectrum belongs to a complex exponential. It has a single line, at its frequency f₀, with height equal to its magnitude and a phase equal to its starting angle.</p>
+  <div class="eq">\[ x(t)=a\,e^{j\varphi}\,e^{j2\pi f_0t}\ \longrightarrow\ \text{magnitude }a,\ \text{phase }\varphi\ \text{at }f_0 \]</div>
+  <div class="widget" data-w="cexp"></div>
+</section>
+
+<section class="step" id="s-l3-cossin" data-lec="3" data-sec="Ex 3-1" hidden>
+  <p class="kicker">Lecture 3 · 3.2 and Example 3-1</p>
+  <h1>Spectrum of cosine and sine</h1>
+  <p class="lede">Euler's formula splits a real sinusoid into two complex exponentials, one at +f₀ and one at −f₀, each with half the amplitude. So a cosine has two lines, and so does a sine.</p>
+  <div class="widget" data-w="cossin"></div>
+  <p class="note">Example 3-1 asks for the spectra of 2 sin(8πt + π/6). Press the example button: magnitude 1 at ±4 Hz, phase −π/3 at +4 Hz and +π/3 at −4 Hz.</p>
+</section>
+
+<section class="step" id="s-l3-negfreq" data-lec="3" data-sec="3.2.1" hidden>
+  <p class="kicker">Lecture 3 · 3.2.1 Complex exponentials and phasors</p>
+  <h1>Negative frequency</h1>
+  <p class="lede">A complex exponential is a <b>phasor</b>: a vector that rotates. Positive frequency means counter-clockwise, at 2πf₀ radians per second. Negative frequency means clockwise.</p>
+  <div class="widget" data-w="negfreq"></div>
+</section>
+
+<section class="step" id="s-l3-series" data-lec="3" data-sec="3.3.1" hidden>
+  <p class="kicker">Lecture 3 · 3.3 Fourier series</p>
+  <h1>Fourier series</h1>
+  <p class="lede">A square wave or a sawtooth is not a single sinusoid, so you cannot read its spectrum by inspection. The Fourier series expands any bounded periodic signal into harmonics: complex sinusoids at whole multiples of the fundamental frequency fₚ.</p>
+  <div class="eq">\[ x_p(t)=\sum_{k=-\infty}^{\infty}c_k\,e^{j2\pi kt/T_p}=\sum_{k=-\infty}^{\infty}c_k\,e^{j2\pi kf_pt} \]</div>
+  <div class="widget" data-w="fseries"></div>
+  <p class="note">The coefficients c<sub>k</sub> are the discrete-frequency spectrum of x<sub>p</sub>(t). Harmonic k sits at kfₚ.</p>
+  <p class="try">pressing Play and watching the sum sharpen.</p>
+</section>
+
+<section class="step" id="s-l3-analysis" data-lec="3" data-sec="3.3.1" hidden>
+  <p class="kicker">Lecture 3 · 3.3.1 Complex exponential Fourier series</p>
+  <h1>Finding the coefficients</h1>
+  <p class="lede">To get c<sub>k</sub>, multiply x<sub>p</sub>(t) by e<sup>−j2πkt/Tₚ</sup> and average over one period. Every term of the series with m ≠ k turns a whole number of times and averages to zero. Only the m = k term survives.</p>
+  <div class="eq">\[ c_k=\frac{1}{T_p}\int_{t_0}^{t_0+T_p}x_p(t)\,e^{-j2\pi kt/T_p}\,dt,\qquad k=0,\pm1,\pm2,\dots \]</div>
+  <div class="widget" data-w="analysis"></div>
+</section>
+
+<section class="step" id="s-l3-trig" data-lec="3" data-sec="3.3.2" hidden>
+  <p class="kicker">Lecture 3 · 3.3.2 and 3.3.3 Trigonometric Fourier series</p>
+  <h1>Trigonometric form</h1>
+  <p class="lede">Pair each +k with its −k, and the complex exponentials fold into cosines and sines. The two forms describe the same signal. Analysis finds the coefficients, and synthesis rebuilds the signal.</p>
+  <div class="eq">\[ a_k=\frac{c_k+c_{-k}}{2}=\frac1{T_p}\!\int x_p\cos\tfrac{2\pi kt}{T_p}\,dt,\qquad b_k=\frac{j(c_k-c_{-k})}{2}=\frac1{T_p}\!\int x_p\sin\tfrac{2\pi kt}{T_p}\,dt \]</div>
+  <div class="eq">\[ x_p(t)=a_0+\sum_{k=1}^{\infty}\Big[2a_k\cos\tfrac{2\pi kt}{T_p}+2b_k\sin\tfrac{2\pi kt}{T_p}\Big] \]</div>
+  <div class="widget" data-w="trig"></div>
+</section>
+
+<section class="step" id="s-l3-square" data-lec="3" data-sec="Ex 3-2" hidden>
+  <p class="kicker">Lecture 3 · Example 3-2</p>
+  <h1>Example 3-2: pulse train</h1>
+  <p class="lede">A pulse train of height A, pulse width τ and period Tₚ has a sinc-shaped spectrum. The slide's square wave has τ = T and Tₚ = 2T.</p>
+  <div class="widget" data-w="square"></div>
+  <p class="note">The defaults match the slide: Tₚ = 2τ, so c<sub>k</sub> = (A/2) sinc(k/2). The spectrum is symmetric, with c<sub>k</sub> = c<sub>−k</sub>, and the even harmonics are all zero.</p>
+</section>
+
+<section class="step" id="s-l3-ex33" data-lec="3" data-sec="Ex 3-3" hidden>
+  <p class="kicker">Lecture 3 · Example 3-3</p>
+  <h1>Example 3-3: from a sum of sinusoids</h1>
+  <p class="lede">When a periodic signal is already a sum of sinusoids, you can read off its Fourier coefficients without an integral. First check it is real and periodic.</p>
+  <div class="widget" data-w="ex33"></div>
+</section>
+</main>
+
+<div class="wrap" style="max-width:1040px;margin:0 auto;padding:0 24px 80px"><nav class="pager" id="pager" aria-label="Previous and next"></nav></div>
+<div class="veil" id="veil" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Index of all screens" hidden></aside>
+
+<script>
+/* core.js */
+/* Shared helpers: plotting, controls, maths. Widgets register on SS.W. */
+(function () {
+  'use strict';
+  const SS = (window.SS = { W: {}, allPlots: [] });
+  const C = (SS.C = {});
+  SS.readColors = function () {
+    const s = getComputedStyle(document.documentElement);
+    ['ink', 'mute', 'faint', 'line', 'line2', 'grid', 'a', 'b', 'c', 'ghost', 'paper', 'wash', 'a-soft', 'b-soft', 'c-soft', 'b-ink', 'c-ink'].forEach((k) => {
+      C[k.replace(/-(\w)/g, (m, x) => x.toUpperCase())] = s.getPropertyValue('--' + k).trim();
+    });
+    C.font = s.getPropertyValue('--body').trim() || 'sans-serif';
+  };
+
+  /* ---------- maths ---------- */
+  const TAU = (SS.TAU = Math.PI * 2);
+  SS.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  SS.lin = (a, b, n) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
+  SS.sinc = (x) => (Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
+  SS.rect = (x) => (Math.abs(x) <= 0.5 + 1e-12 ? 1 : 0);
+  SS.tri = (x) => (Math.abs(x) <= 1 ? 1 - Math.abs(x) : 0);
+  SS.ustep = (x) => (x >= 0 ? 1 : 0);
+  SS.gcd = (a, b) => (b ? SS.gcd(b, a % b) : Math.abs(a));
+  SS.RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (SS.fmt = (v, d = 2) => {
+    if (!isFinite(v)) return v > 0 ? '∞' : v < 0 ? '−∞' : '–';
+    const p = Math.pow(10, d);
+    let r = Math.round(v * p) / p;
+    if (Object.is(r, -0) || r === 0) r = 0;
+    return String(r).replace('-', '−');
+  });
+  SS.n = (v, d = 2) => fmt(v, d).replace('−', '-'); // number for TeX
+  SS.pi = (v, d = 2) => {
+    // v radians as multiple of pi, text
+    const m = v / Math.PI;
+    if (Math.abs(m) < 1e-9) return '0';
+    return fmt(m, d) + 'π';
+  };
+  SS.wrap = (a) => {
+    // principal value in (-pi, pi]
+    a = a % TAU;
+    if (a > Math.PI) a -= TAU;
+    if (a <= -Math.PI) a += TAU;
+    return a;
+  };
+
+  /* ---------- tex ---------- */
+  SS.T = (s, display) => {
+    if (window.katex) {
+      try { return katex.renderToString(s, { throwOnError: false, displayMode: !!display }); } catch (e) { /* fall through */ }
+    }
+    return s.replace(/</g, '&lt;');
+  };
+
+  /* ---------- dom ---------- */
+  const h = (SS.h = (tag, attrs, ...kids) => {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'html') e.innerHTML = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    for (const c of kids.flat()) { if (c == null) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
+    return e;
+  });
+
+  /* ---------- plot ---------- */
+  function nice(raw) {
+    const m = Math.pow(10, Math.floor(Math.log10(raw)));
+    const n = raw / m;
+    return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * m;
+  }
+  class Plot {
+    constructor(host, o = {}) {
+      this.o = Object.assign({ h: 220, pad: [14, 18, 26, 44], label: 'Plot', aspect: 0 }, o);
+      if (o.xname && !o.pad) this.o.pad = [14, 18, 38, 44];
+      const cv = (this.cv = h('canvas', { class: 'plot', role: 'img', 'aria-label': this.o.label }));
+      if (this.o.aspect) { cv.style.aspectRatio = String(this.o.aspect); cv.style.height = 'auto'; }
+      else cv.style.height = this.o.h + 'px';
+      host.appendChild(cv);
+      this.c = cv.getContext('2d');
+      this.W = this.H = 0; this.dpr = 1;
+      this.v = { x0: -1, x1: 1, y0: -1, y1: 1 };
+      this.drawFn = null;
+      new ResizeObserver(() => this.fit()).observe(cv);
+      SS.allPlots.push(this);
+    }
+    fit() {
+      const r = this.cv.getBoundingClientRect();
+      const w = Math.round(r.width), hh = Math.round(r.height);
+      if (!w || !hh) return;
+      const d = Math.min(window.devicePixelRatio || 1, 2);
+      if (w !== this.W || hh !== this.H || d !== this.dpr) {
+        this.W = w; this.H = hh; this.dpr = d;
+        this.cv.width = w * d; this.cv.height = hh * d;
+      }
+      this.render();
+    }
+    get l() { return this.o.pad[3]; }
+    get r() { return this.W - this.o.pad[1]; }
+    get t() { return this.o.pad[0]; }
+    get b() { return this.H - this.o.pad[2]; }
+    view(x0, x1, y0, y1) { this.v = { x0, x1, y0, y1 }; }
+    X(x) { return this.l + ((x - this.v.x0) / (this.v.x1 - this.v.x0)) * (this.r - this.l); }
+    Y(y) { return this.b - ((y - this.v.y0) / (this.v.y1 - this.v.y0)) * (this.b - this.t); }
+    xAt(px) { return this.v.x0 + ((px - this.l) / (this.r - this.l)) * (this.v.x1 - this.v.x0); }
+    yAt(py) { return this.v.y0 + ((this.b - py) / (this.b - this.t)) * (this.v.y1 - this.v.y0); }
+    render() {
+      if (!this.W) return;
+      const c = this.c;
+      c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      c.clearRect(0, 0, this.W, this.H);
+      c.lineJoin = 'round'; c.lineCap = 'round';
+      if (this.drawFn) this.drawFn(this);
+    }
+    clip() { const c = this.c; c.beginPath(); c.rect(this.l, this.t - 2, this.r - this.l, this.b - this.t + 4); c.clip(); }
+
+    grid(o = {}) {
+      const c = this.c, { x0, x1, y0, y1 } = this.v;
+      const nx = o.nx || Math.max(3, Math.round((this.r - this.l) / 90));
+      const ny = o.ny || Math.max(3, Math.round((this.b - this.t) / 46));
+      const sx = o.sx || nice((x1 - x0) / nx), sy = o.sy || nice((y1 - y0) / ny);
+      const dx = Math.max(0, -Math.floor(Math.log10(sx) + 1e-9)), dy = Math.max(0, -Math.floor(Math.log10(sy) + 1e-9));
+      const xt = o.xt || (() => { const a = []; for (let i = Math.ceil(x0 / sx - 1e-9); i * sx <= x1 + 1e-9; i++) a.push([i * sx, fmt(i * sx, dx)]); return a; })();
+      const yt = o.yt || (() => { const a = []; for (let i = Math.ceil(y0 / sy - 1e-9); i * sy <= y1 + 1e-9; i++) a.push([i * sy, fmt(i * sy, dy)]); return a; })();
+      const norm = (a) => a.map((q) => (Array.isArray(q) ? q : [q, fmt(q, 2)]));
+      const XT = norm(xt), YT = norm(yt);
+      c.save();
+      c.lineWidth = 1; c.strokeStyle = C.grid; c.beginPath();
+      if (o.grid !== false) {
+        XT.forEach(([x]) => { const px = Math.round(this.X(x)) + 0.5; c.moveTo(px, this.t); c.lineTo(px, this.b); });
+        YT.forEach(([y]) => { const py = Math.round(this.Y(y)) + 0.5; c.moveTo(this.l, py); c.lineTo(this.r, py); });
+      }
+      c.stroke();
+      c.strokeStyle = C.line2; c.beginPath();
+      c.moveTo(this.l, this.b + 0.5); c.lineTo(this.r, this.b + 0.5); c.moveTo(this.l + 0.5, this.t); c.lineTo(this.l + 0.5, this.b); c.stroke();
+      if (o.axes !== false) {
+        c.strokeStyle = C.mute; c.lineWidth = 1.2; c.beginPath();
+        if (y0 < 0 && y1 > 0) { const py = Math.round(this.Y(0)) + 0.5; c.moveTo(this.l, py); c.lineTo(this.r, py); }
+        if (x0 < 0 && x1 > 0) { const px = Math.round(this.X(0)) + 0.5; c.moveTo(px, this.t); c.lineTo(px, this.b); }
+        c.stroke();
+      }
+      c.fillStyle = C.mute; c.font = '11.5px ' + C.font;
+      if (o.xlab !== false) {
+        c.textAlign = 'center'; c.textBaseline = 'top';
+        XT.forEach(([x, s]) => { const px = this.X(x); if (px >= this.l - 2 && px <= this.r + 2) c.fillText(s, px, this.b + 6); });
+      }
+      if (o.ylab !== false) {
+        c.textAlign = 'right'; c.textBaseline = 'middle';
+        YT.forEach(([y, s]) => { const py = this.Y(y); if (py >= this.t - 2 && py <= this.b + 2) c.fillText(s, this.l - 7, py); });
+      }
+      c.font = 'italic 12.5px ' + C.font; c.fillStyle = C.mute;
+      if (this.o.xname) { c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(this.o.xname, this.r, this.b + 21); }
+      if (this.o.yname) { c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(this.o.yname, this.l + 7, this.t + 3); }
+      c.restore();
+    }
+    line(src, color, w = 2, o = {}) {
+      const c = this.c;
+      c.save(); this.clip();
+      c.strokeStyle = color; c.lineWidth = w;
+      if (o.dash) c.setLineDash(o.dash);
+      if (o.alpha != null) c.globalAlpha = o.alpha;
+      c.beginPath();
+      let pen = false;
+      const pt = (x, y) => {
+        if (!isFinite(y)) { pen = false; return; }
+        const px = this.X(x), py = this.Y(y);
+        if (!pen) { c.moveTo(px, py); pen = true; } else c.lineTo(px, py);
+      };
+      if (typeof src === 'function') {
+        const n = Math.min(2400, Math.max(2, Math.round((this.r - this.l) * (o.dens || 1.6))));
+        const { x0, x1 } = this.v;
+        for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; pt(x, src(x)); }
+      } else for (let i = 0; i < src.x.length; i++) pt(src.x[i], src.y[i]);
+      c.stroke(); c.restore();
+    }
+    path(pts, color, w = 2, o = {}) {
+      this.line({ x: pts.map((p) => p[0]), y: pts.map((p) => p[1]) }, color, w, o);
+    }
+    area(fn, fill, base = 0, xa, xb) {
+      const c = this.c;
+      const a = xa != null ? xa : this.v.x0, b = xb != null ? xb : this.v.x1;
+      if (!(b > a)) return;
+      c.save(); this.clip(); c.fillStyle = fill; c.beginPath();
+      const n = Math.max(2, Math.round((this.r - this.l) * 1.6));
+      c.moveTo(this.X(a), this.Y(base));
+      for (let i = 0; i <= n; i++) {
+        const x = a + ((b - a) * i) / n; let y = fn(x); if (!isFinite(y)) y = base;
+        c.lineTo(this.X(x), this.Y(y));
+      }
+      c.lineTo(this.X(b), this.Y(base)); c.closePath(); c.fill(); c.restore();
+    }
+    rectFill(x0, x1, y0, y1, fill) {
+      const c = this.c; c.save(); this.clip(); c.fillStyle = fill;
+      c.fillRect(this.X(x0), this.Y(y1), this.X(x1) - this.X(x0), this.Y(y0) - this.Y(y1)); c.restore();
+    }
+    stem(xs, ys, color, o = {}) {
+      const c = this.c; c.save(); this.clip();
+      c.strokeStyle = color; c.fillStyle = o.open ? C.paper : color; c.lineWidth = o.w || 1.6;
+      const base = o.base || 0;
+      for (let i = 0; i < xs.length; i++) {
+        const px = this.X(xs[i]), py = this.Y(ys[i]);
+        c.beginPath(); c.moveTo(px, this.Y(base)); c.lineTo(px, py); c.stroke();
+        if (o.dot !== false) { c.beginPath(); c.arc(px, py, o.r || 3.2, 0, TAU); c.fill(); if (o.open) c.stroke(); }
+      }
+      c.restore();
+    }
+    arrow(x, hv, color, o = {}) {
+      const c = this.c, base = o.base || 0;
+      const px = this.X(x), y0 = this.Y(base);
+      let py = this.Y(hv); if (py < this.t - 2) py = this.t - 2; if (py > this.b + 2) py = this.b + 2;
+      c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = o.w || 2;
+      if (o.alpha != null) c.globalAlpha = o.alpha;
+      c.beginPath(); c.moveTo(px, y0); c.lineTo(px, py); c.stroke();
+      const hs = o.head || 8, w = (hv >= base ? 1 : -1) * hs;
+      c.beginPath(); c.moveTo(px, py); c.lineTo(px - hs * 0.42, py + w); c.lineTo(px + hs * 0.42, py + w); c.closePath(); c.fill();
+      c.restore();
+      if (o.label) this.text(x, hv, o.label, { color: o.lcolor || color, align: 'center', dy: hv >= base ? -(hs + 4) : hs + 14, size: 12.5 });
+    }
+    text(x, y, s, o = {}) {
+      const c = this.c;
+      c.save();
+      c.font = (o.weight ? o.weight + ' ' : '') + (o.italic ? 'italic ' : '') + (o.size || 12.5) + 'px ' + C.font;
+      c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'alphabetic';
+      const px = this.X(x) + (o.dx || 0), py = this.Y(y) + (o.dy || 0);
+      if (o.halo !== false) { c.lineWidth = 3.5; c.strokeStyle = C.paper; c.strokeText(s, px, py); }
+      c.fillStyle = o.color || C.ink; c.fillText(s, px, py);
+      c.restore();
+    }
+    dot(x, y, color, r = 4.2, open = false) {
+      const c = this.c, px = this.X(x), py = this.Y(y);
+      c.save(); c.beginPath(); c.arc(px, py, r, 0, TAU);
+      c.fillStyle = open ? C.paper : color; c.fill();
+      c.lineWidth = 1.8; c.strokeStyle = color; c.stroke(); c.restore();
+    }
+    segment(x0, y0, x1, y1, color, w = 1.6, dash) {
+      const c = this.c; c.save(); this.clip(); c.strokeStyle = color; c.lineWidth = w; if (dash) c.setLineDash(dash);
+      c.beginPath(); c.moveTo(this.X(x0), this.Y(y0)); c.lineTo(this.X(x1), this.Y(y1)); c.stroke(); c.restore();
+    }
+    vline(x, color, dash, w = 1.2) { this.segment(x, this.v.y0, x, this.v.y1, color, w, dash); }
+    hline(y, color, dash, w = 1.2) { this.segment(this.v.x0, y, this.v.x1, y, color, w, dash); }
+    dim(x0, x1, y, label, color) {
+      const c = this.c, a = this.X(x0), b = this.X(x1), py = this.Y(y);
+      c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(a, py); c.lineTo(b, py);
+      c.moveTo(a, py - 5); c.lineTo(a, py + 5); c.moveTo(b, py - 5); c.lineTo(b, py + 5); c.stroke(); c.restore();
+      if (label) this.text((x0 + x1) / 2, y, label, { color, align: 'center', dy: -7 });
+    }
+    drag(cb) {
+      const cv = this.cv; cv.classList.add('drag');
+      let on = false;
+      const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: this.xAt(e.clientX - r.left), y: this.yAt(e.clientY - r.top) }; };
+      cv.addEventListener('pointerdown', (e) => { on = true; cv.setPointerCapture(e.pointerId); cb('down', pos(e)); });
+      cv.addEventListener('pointermove', (e) => { if (on) cb('move', pos(e)); });
+      const up = (e) => { if (on) { on = false; cb('up', pos(e)); } };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    }
+  }
+  SS.Plot = Plot;
+
+  /* ---------- controls ---------- */
+  let uid = 0;
+  SS.slider = (host, { label, min, max, step = 0.01, value, fmt: f, unit = '', on }) => {
+    const id = 'ctl' + ++uid, ff = f || ((v) => fmt(v, 2));
+    const out = h('output', { for: id });
+    const inp = h('input', { type: 'range', id, min, max, step, value });
+    const wrap = h('div', { class: 'ctl' }, h('div', { class: 'top' }, h('label', { for: id }, label), out), inp);
+    const upd = () => { out.textContent = ff(+inp.value) + unit; };
+    inp.addEventListener('input', () => { upd(); if (on) on(+inp.value); });
+    upd(); host.appendChild(wrap);
+    return {
+      el: wrap, inp,
+      get v() { return +inp.value; },
+      set(v, silent) { inp.value = v; upd(); if (!silent && on) on(+inp.value); },
+      range(a, b) { inp.min = a; inp.max = b; upd(); },
+    };
+  };
+  SS.seg = (host, opts, value, on) => {
+    let cur = value; const btns = {};
+    const wrap = h('div', { class: 'seg', role: 'group' });
+    function set(v, silent) {
+      cur = v;
+      for (const k in btns) btns[k].setAttribute('aria-pressed', String(k === String(v)));
+      if (!silent && on) on(v);
+    }
+    opts.forEach((o) => {
+      const b = h('button', { type: 'button', 'aria-pressed': String(String(o.v) === String(cur)) }, o.label);
+      b.addEventListener('click', () => set(o.v));
+      btns[String(o.v)] = b; wrap.appendChild(b);
+    });
+    host.appendChild(wrap);
+    return { el: wrap, get v() { return cur; }, set };
+  };
+  SS.button = (host, label, on) => {
+    const b = h('button', { type: 'button', class: 'btn' }, label);
+    b.addEventListener('click', on); host.appendChild(b); return b;
+  };
+  SS.plots = (host, specs, cols) => {
+    const box = h('div', { class: 'plots' + (cols === 2 ? ' c2' : cols === 3 ? ' c3' : '') });
+    host.appendChild(box);
+    return specs.map((s) => new Plot(box, s));
+  };
+  SS.readout = (host) => { const d = h('div', { class: 'read' }); host.appendChild(d); return d; };
+  SS.row = (host) => { const d = h('div', { class: 'row' }); host.appendChild(d); return d; };
+  SS.key = (host, items) => {
+    const d = h('div', { class: 'key' });
+    items.forEach(([color, text, dash]) => { const i = h('i', { class: dash ? 'dash' : '' }); i.style.borderTopColor = color; d.append(h('span', null, i, text)); });
+    host.appendChild(d); return d;
+  };
+  SS.chip = (text, kind) => `<span class="chip ${kind || ''}">${text}</span>`;
+
+  /* animation loop that only runs while its figure is visible */
+  SS.anim = (fn) => {
+    let raf = 0, last = 0;
+    const tick = (ts) => { const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts; fn(dt); raf = requestAnimationFrame(tick); };
+    return {
+      get on() { return !!raf; },
+      start() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } },
+      stop() { if (raf) cancelAnimationFrame(raf); raf = 0; },
+    };
+  };
+})();
+
+/* lec1.js */
+/* Lecture 1: signals, classification, complex numbers, energy and power, basic signals. */
+(function () {
+  'use strict';
+  const { W, C, h, Plot, slider, seg, button, plots, readout, row, key, chip, T, fmt, n, lin, clamp, TAU, sinc, rect, tri, ustep, RM, anim, pi, wrap } = SS;
+
+  const split = (SS.split = (host) => {
+    const b = h('div', { class: 'split' }); host.appendChild(b);
+    const l = h('div'), r = h('div', { style: 'display:grid;gap:16px;min-width:0' });
+    b.append(l, r); return [l, r];
+  });
+  const arcPts = (r, a0, a1) => { const k = Math.max(4, Math.round(Math.abs(a1 - a0) / 0.08)); return lin(0, 1, k + 1).map((u) => [r * Math.cos(a0 + (a1 - a0) * u), r * Math.sin(a0 + (a1 - a0) * u)]); };
+  SS.arcPts = arcPts;
+  const lab = (i) => (i === 1 ? 'j' : i === -1 ? '−j' : String(i).replace('-', '−') + 'j');
+  const plane = (SS.plane = (p, R, step = 1) => {
+    p.view(-R, R, -R, R);
+    p.grid({ sx: step, sy: step, xlab: false, ylab: false });
+    for (let i = -Math.floor(R); i <= Math.floor(R); i++) {
+      if (!i) continue;
+      p.text(i, 0, String(i).replace('-', '−'), { dy: 15, align: 'center', color: C.faint, size: 11 });
+      p.text(0, i, lab(i), { dx: -7, align: 'right', base: 'middle', color: C.faint, size: 11 });
+    }
+    p.text(R, 0, 'Re', { align: 'right', dx: -4, dy: -7, color: C.mute, italic: true });
+    p.text(0, R, 'Im', { dx: 8, dy: 13, color: C.mute, italic: true });
+  });
+  const degs = (r) => fmt((r * 180) / Math.PI, 1) + '°';
+  const polarOf = (a, b) => ({ r: Math.hypot(a, b), th: Math.atan2(b, a) });
+
+  /* ---------- 1.1 AM signal and envelope detector ---------- */
+  const CIRCUIT = '<svg class="circuit" viewBox="0 0 230 92" role="img" aria-label="Envelope detector: a diode in series, then a capacitor and a resistor in parallel to ground"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 24H48M48 11V37L74 24ZM74 11V37M74 24H190M120 24V42M107 42H133M107 49H133M120 49V68M168 24V30L162 34L174 40L162 46L174 52L168 57V68M120 68H168M144 68V74M132 74H156M138 79H150"/></g><g fill="currentColor" font-size="12" font-family="inherit"><text x="4" y="16">vᵢ</text><text x="196" y="28">vₒ</text><text x="92" y="50">C</text><text x="180" y="50">R</text></g></svg>';
+  W.am = function (host) {
+    host.insertAdjacentHTML('afterbegin', CIRCUIT);
+    const st = { fc: 30, fm: 2, m: 0.8, rc: 0.05 };
+    const [pi_, po] = plots(host, [{ h: 180, label: 'AM signal', xname: 't (s)', yname: 'vᵢ(t)' }, { h: 180, label: 'Envelope detector output', xname: 't (s)', yname: 'vₒ(t)' }]);
+    const N = 3000, ts = lin(0, 1, N);
+    let vi = [], vo = [];
+    const env = (t) => 1 + st.m * Math.cos(TAU * st.fm * t);
+    const rd = readout(host);
+    function calc() {
+      const dt = 1 / (N - 1); let y = 0;
+      vi = ts.map((t) => env(t) * Math.cos(TAU * st.fc * t));
+      vo = vi.map((v) => { if (v > y) y = v; else y *= Math.exp(-dt / st.rc); return y; });
+      pi_.render(); po.render();
+      const lo = 1 / st.fc, hi = Math.sqrt(Math.max(0, 1 - st.m * st.m)) / (st.m * TAU * st.fm);
+      const ok = st.rc >= lo && st.rc <= hi;
+      rd.innerHTML = '<p>' + chip(ok ? 'Output follows the envelope' : st.rc < lo ? 'RC too small: output ripples at the carrier rate' : 'RC too large: output cannot fall as fast as the envelope', ok ? 'yes' : 'no') + '</p><p class="k">RC must exceed one carrier period (' + fmt(lo * 1000, 0) + ' ms) and stay below ' + fmt(hi * 1000, 0) + ' ms so the output can still fall with the envelope.</p>';
+    }
+    pi_.drawFn = (p) => {
+      p.view(0, 1, -2.2, 2.2); p.grid({ sx: 0.2, sy: 1 });
+      p.line(env, C.ghost, 1.4, { dash: [5, 4] }); p.line((t) => -env(t), C.ghost, 1.4, { dash: [5, 4] });
+      p.line({ x: ts, y: vi }, C.a, 1.5);
+    };
+    po.drawFn = (p) => {
+      p.view(0, 1, -0.2, 2.2); p.grid({ sx: 0.2, sy: 0.5 });
+      p.line(env, C.ghost, 1.4, { dash: [5, 4] });
+      p.line({ x: ts, y: vo }, C.b, 2.2);
+    };
+    const r = row(host);
+    slider(r, { label: 'Carrier frequency', min: 15, max: 60, step: 1, value: 30, unit: ' Hz', on: (v) => { st.fc = v; calc(); } });
+    slider(r, { label: 'Message frequency', min: 1, max: 5, step: 0.5, value: 2, unit: ' Hz', on: (v) => { st.fm = v; calc(); } });
+    slider(r, { label: 'Modulation depth', min: 0.1, max: 1, step: 0.05, value: 0.8, on: (v) => { st.m = v; calc(); } });
+    slider(r, { label: 'Detector time constant RC', min: 5, max: 300, step: 5, value: 50, unit: ' ms', fmt: (v) => fmt(v, 0), on: (v) => { st.rc = v / 1000; calc(); } });
+    host.appendChild(r);
+    calc();
+  };
+
+  /* ---------- 1.2.1 analog, digital, continuous, discrete ---------- */
+  W.quad = function (host) {
+    const LV = [2, 4, 8, 16, 32], NAME = { 2: 'binary', 4: 'quaternary' };
+    const st = { fs: 8, li: 1 };
+    const x = (t) => 0.55 * Math.sin(TAU * 0.7 * t) + 0.3 * Math.sin(TAU * 1.9 * t + 0.8) + 0.15 * Math.sin(TAU * 3.7 * t + 2);
+    const q = (v, L) => -1 + (2 * clamp(Math.floor(((v + 1) / 2) * L), 0, L - 1) + 1) / L;
+    const grid = h('div', { class: 'quad' }); host.appendChild(grid);
+    grid.append(h('div', { class: 'corner' }), h('div', { class: 'colh' }, 'Analog: any value in a range'), h('div', { class: 'colh' }, 'Digital: a finite set of levels'));
+    const mk = (html, aria) => { grid.append(h('div', { class: 'rowh', html })); const a = h('div'), b = h('div'); grid.append(a, b); return [new Plot(a, { h: 170, label: aria + ', analog' }), new Plot(b, { h: 170, label: aria + ', digital' })]; };
+    const [p1, p2] = mk('Continuous time<br>x(t)', 'Continuous-time signal');
+    const [p3, p4] = mk('Discrete time<br>x[n]', 'Discrete-time signal');
+    const L = () => LV[st.li];
+    const base = (p) => { p.view(0, 3, -1.25, 1.25); p.grid({ sx: 0.5, sy: 0.5 }); };
+    const levels = (p) => { if (L() <= 16) for (let k = 0; k < L(); k++) p.hline(-1 + (2 * k + 1) / L(), C.line2, [2, 4], 1); };
+    const samples = () => { const M = Math.floor(3 * st.fs + 1e-9), ts = [], xs = []; for (let i = 0; i <= M; i++) { ts.push(i / st.fs); xs.push(x(i / st.fs)); } return { ts, xs }; };
+    p1.drawFn = (p) => { base(p); p.line(x, C.a, 2); };
+    p2.drawFn = (p) => {
+      base(p); levels(p); p.line(x, C.ghost, 1.2, { dash: [4, 4] });
+      const { ts, xs } = samples(), pts = [];
+      ts.forEach((t, i) => { const v = q(xs[i], L()); pts.push([t, v], [t + 1 / st.fs, v]); });
+      p.path(pts, C.b, 2);
+    };
+    p3.drawFn = (p) => { base(p); p.line(x, C.ghost, 1.2, { dash: [4, 4] }); const { ts, xs } = samples(); p.stem(ts, xs, C.a); };
+    p4.drawFn = (p) => { base(p); levels(p); p.line(x, C.ghost, 1.2, { dash: [4, 4] }); const { ts, xs } = samples(); p.stem(ts, xs.map((v) => q(v, L())), C.b); };
+    const rd = readout(host);
+    function upd() {
+      [p1, p2, p3, p4].forEach((p) => p.render());
+      const { xs } = samples(), Lv = L();
+      const sym = ['α', 'β', 'γ', 'δ'];
+      const seq = xs.slice(0, 9).map((v) => { const k = clamp(Math.floor(((v + 1) / 2) * Lv), 0, Lv - 1); return Lv <= 4 ? sym[k] : fmt(q(v, Lv), 2); });
+      rd.innerHTML = '<p>Sampling period <b>T<sub>s</sub> = ' + fmt(1 / st.fs, 3) + ' s</b>, so x[n] = x(nT<sub>s</sub>). ' + Lv + ' levels' + (NAME[Lv] ? ' (' + NAME[Lv] + ')' : '') + ', ' + Math.log2(Lv) + ' bit' + (Lv > 2 ? 's' : '') + ' per sample.</p><p class="k">Digital sequence: { ' + seq.join(', ') + ', … }</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Samples per second', min: 2, max: 20, step: 1, value: 8, on: (v) => { st.fs = v; upd(); } });
+    slider(r, { label: 'Quantisation levels', min: 0, max: 4, step: 1, value: 1, fmt: (v) => LV[v], on: (v) => { st.li = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- 1.2.2-1.2.3 bounded and absolutely integrable ---------- */
+  W.bound = function (host) {
+    const SG = {
+      rect: { label: 'Pulse', f: (t) => (Math.abs(t) <= 1 ? 1 : 0), sup: 1, ai: true, lim: 2, tex: '\\operatorname{rect}(t/2)' },
+      exp: { label: 'Decaying exponential', f: (t) => Math.exp(-Math.abs(t)), sup: 1, ai: true, lim: 2, tex: 'e^{-|t|}' },
+      lor: { label: 'Bell', f: (t) => 1 / (1 + t * t), sup: 1, ai: true, lim: Math.PI, tex: '\\dfrac{1}{1+t^2}' },
+      sine: { label: 'Sine', f: (t) => Math.sin(t), sup: 1, ai: false, tex: '\\sin t' },
+      inv: { label: 'Slow decay', f: (t) => 1 / (1 + Math.abs(t)), sup: 1, ai: false, tex: '\\dfrac{1}{1+|t|}' },
+      ramp: { label: 'Ramp', f: (t) => (t >= 0 ? 0.3 * t : 0), sup: Infinity, ai: false, tex: '0.3\\,t\\,u(t)' },
+    };
+    const st = { sig: 'rect', M: 1.5, Tw: 6 };
+    const cache = {};
+    const cum = (k) => {
+      if (cache[k]) return cache[k];
+      const f = SG[k].f, d = 0.05, N = 800, x = [0], y = [0];
+      for (let i = 0; i < N; i++) { x.push((i + 1) * d); y.push(y[i] + (Math.abs(f((i + 0.5) * d)) + Math.abs(f(-(i + 0.5) * d))) * d); }
+      return (cache[k] = { x, y });
+    };
+    const s0 = h('div'); host.appendChild(s0);
+    const sg = seg(s0, Object.keys(SG).map((k) => ({ v: k, label: SG[k].label })), 'rect', (v) => { st.sig = v; upd(); });
+    const [p1, p2] = plots(host, [{ h: 210, label: 'Signal with bound', xname: 't', yname: 'x(t)' }, { h: 170, label: 'Running area under |x|', xname: 'T', yname: '∫ from −T to T of |x(t)| dt' }]);
+    const rd = readout(host);
+    p1.drawFn = (p) => {
+      const S = SG[st.sig], V = clamp(Math.max(12, st.Tw * 1.15), 12, 46);
+      p.view(-V, V, -3.4, 3.4); p.grid({ sy: 1 });
+      p.area((t) => Math.abs(S.f(t)), C.aSoft, 0, -st.Tw, st.Tw);
+      p.hline(st.M, C.b, [6, 4], 1.4); p.hline(-st.M, C.b, [6, 4], 1.4);
+      p.text(-V, st.M, 'M', { color: C.b, dx: 14, dy: -6 }); p.text(-V, -st.M, '−M', { color: C.b, dx: 14, dy: 14 });
+      p.line(S.f, C.a, 2.2); p.line((t) => (Math.abs(S.f(t)) > st.M ? S.f(t) : NaN), C.b, 3);
+      p.vline(-st.Tw, C.faint, [2, 4]); p.vline(st.Tw, C.faint, [2, 4]);
+    };
+    p2.drawFn = (p) => {
+      const S = SG[st.sig], c = cum(st.sig), mx = Math.max(...c.y);
+      const top = S.lim ? S.lim * 1.35 : mx * 1.08;
+      p.view(0, 40, 0, top); p.grid({});
+      if (S.lim) { p.hline(S.lim, C.c, [6, 4], 1.4); p.text(40, S.lim, 'limit ' + fmt(S.lim, 2), { align: 'right', color: C.c, dy: -6 }); }
+      p.line(c, C.ink, 2.2);
+      const k = Math.round(st.Tw / 0.05); p.dot(st.Tw, c.y[k], C.a);
+    };
+    function upd() {
+      const S = SG[st.sig], c = cum(st.sig), k = Math.round(st.Tw / 0.05);
+      let inside = true; for (let t = -12; t <= 12; t += 0.02) if (Math.abs(S.f(t)) > st.M + 1e-9) { inside = false; break; }
+      p1.render(); p2.render();
+      rd.innerHTML = '<div class="chips">' + chip('Bounded: ' + (isFinite(S.sup) ? 'yes, M ≥ ' + fmt(S.sup, 0) : 'no'), isFinite(S.sup) ? 'yes' : 'no') + chip('Inside ±M here: ' + (inside ? 'yes' : 'no'), inside ? 'yes' : 'no') + chip('Absolutely integrable: ' + (S.ai ? 'yes' : 'no'), S.ai ? 'yes' : 'no') + '</div><p>x(t) = ' + T(S.tex) + '. The area under |x| out to ±' + fmt(st.Tw, 0) + ' is <b>' + fmt(c.y[k], 2) + '</b>' + (S.ai ? ', and it levels off at ' + fmt(S.lim, 2) + '.' : ', and it keeps growing as T grows.') + '</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Bound M', min: 0.2, max: 3, step: 0.1, value: 1.5, on: (v) => { st.M = v; upd(); } });
+    slider(r, { label: 'Integration limit T', min: 1, max: 40, step: 1, value: 6, on: (v) => { st.Tw = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- 1.2.4 periodic signals ---------- */
+  W.period = function (host) {
+    const fr = (x) => x - Math.floor(x);
+    const SG = {
+      sine: { label: 'Sine', f: (t, T) => Math.sin((TAU * t) / T), per: true },
+      square: { label: 'Square', f: (t, T) => (fr(t / T) < 0.5 ? 1 : -1), per: true },
+      tri: { label: 'Triangle', f: (t, T) => { const p = fr(t / T); return p < 0.5 ? 4 * p - 1 : 3 - 4 * p; }, per: true },
+      saw: { label: 'Sawtooth', f: (t, T) => 2 * fr(t / T) - 1, per: true },
+      two: { label: 'Two tones, 2 : 3', f: (t, T) => Math.sin((TAU * 2 * t) / T) + 0.6 * Math.sin((TAU * 3 * t) / T), per: true },
+      irr: { label: 'Two tones, 1 : √2', f: (t, T) => Math.sin((TAU * t) / T) + 0.6 * Math.sin((TAU * Math.SQRT2 * t) / T), per: false },
+    };
+    const st = { sig: 'sine', Tp: 1, tau: 0.35 };
+    let D = { x: [], y: [] };
+    const s0 = h('div'); host.appendChild(s0);
+    seg(s0, Object.keys(SG).map((k) => ({ v: k, label: SG[k].label })), 'sine', (v) => { st.sig = v; calc(); });
+    const [p1, p2] = plots(host, [{ h: 210, label: 'Signal and its shifted copy', xname: 't (s)', yname: 'x(t)' }, { h: 160, label: 'Mismatch between x(t) and x(t+τ)', xname: 'τ (s)', yname: 'average |x(t+τ) − x(t)|' }]);
+    const rd = readout(host);
+    const f = () => SG[st.sig].f;
+    function calc() {
+      const F = f(), xs = [], ys = [];
+      for (let k = 0; k <= 400; k++) {
+        const tau = k * 0.01; let s = 0;
+        for (let i = 0; i < 400; i++) { const t = (i + 0.5) * 0.02; s += Math.abs(F(t + tau, st.Tp) - F(t, st.Tp)); }
+        xs.push(tau); ys.push(s / 400);
+      }
+      D = { x: xs, y: ys }; upd();
+    }
+    p1.drawFn = (p) => {
+      const F = f(); p.view(0, 6, -2, 2); p.grid({ sy: 1 });
+      p.line((t) => F(t, st.Tp), C.a, 2.2); p.line((t) => F(t + st.tau, st.Tp), C.b, 1.8, { dash: [6, 4] });
+      if (SG[st.sig].per) p.dim(0, st.Tp, 1.7, 'T = ' + fmt(st.Tp, 2) + ' s', C.mute);
+    };
+    p2.drawFn = (p) => {
+      const mx = Math.max(...D.y, 0.5); p.view(0, 4, 0, mx * 1.1); p.grid({});
+      if (SG[st.sig].per) for (let k = 1; k * st.Tp <= 4.001; k++) p.vline(k * st.Tp, C.c, [3, 4], 1.2);
+      p.line(D, C.ink, 2); const i = Math.round(st.tau / 0.01); p.dot(st.tau, D.y[i], C.b);
+    };
+    function upd() {
+      p1.render(); p2.render();
+      const i = Math.round(st.tau / 0.01), e = D.y[i], ok = e < 0.02, S = SG[st.sig];
+      rd.innerHTML = '<div class="chips">' + chip(ok ? 'x(t + τ) = x(t) for every t: τ is a period' : 'x(t + τ) ≠ x(t): τ is not a period', ok ? 'yes' : 'no') + '</div><p>' + (S.per ? 'Fundamental period <b>T<sub>p</sub> = ' + fmt(st.Tp, 2) + ' s</b>, fundamental frequency <b>f<sub>p</sub> = ' + fmt(1 / st.Tp, 2) + ' Hz</b>. Every whole multiple of T<sub>p</sub> also matches.' : 'The two frequencies have an irrational ratio, so the mismatch never reaches zero. <b>No period exists: the signal is aperiodic.</b>') + '</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Trial shift τ', min: 0, max: 4, step: 0.01, value: 0.35, unit: ' s', on: (v) => { st.tau = v; upd(); } });
+    slider(r, { label: 'Fundamental period T', min: 0.5, max: 2, step: 0.05, value: 1, unit: ' s', on: (v) => { st.Tp = v; calc(); } });
+    calc();
+  };
+
+  /* ---------- 1.2.5 complex numbers: Argand diagram ---------- */
+  W.argand = function (host) {
+    const st = { a: -1, b: 1, conj: false };
+    const [L, R] = split(host);
+    const p = new Plot(L, { aspect: 1, pad: [10, 10, 10, 10], label: 'Argand diagram. Drag the point to change z.' });
+    const ctl = h('div', { class: 'row', style: 'grid-template-columns:1fr 1fr' }); R.appendChild(ctl);
+    const sa = slider(ctl, { label: 'Real part a', min: -3, max: 3, step: 0.1, value: -1, on: (v) => { st.a = v; upd(true); } });
+    const sb = slider(ctl, { label: 'Imaginary part b', min: -3, max: 3, step: 0.1, value: 1, on: (v) => { st.b = v; upd(true); } });
+    const pre = h('div', { class: 'btns' }); R.appendChild(pre);
+    [['1 − j', 1, -1], ['−1 + j', -1, 1], ['Purely imaginary', 0, 2], ['Real', -2, 0]].forEach(([t, a, b]) => button(pre, t, () => { sa.set(a, true); sb.set(b, true); st.a = a; st.b = b; upd(true); }));
+    const cj = h('label', { class: 'hint', style: 'display:flex;gap:8px;align-items:center;font-size:14.5px' }, h('input', { type: 'checkbox', id: 'argand-conj' }), 'Show the conjugate z*');
+    cj.querySelector('input').addEventListener('change', (e) => { st.conj = e.target.checked; upd(true); });
+    R.appendChild(cj);
+    const rd = readout(R);
+    p.drawFn = (q) => {
+      plane(q, 3.5);
+      const { a, b } = st, { r, th } = polarOf(a, b);
+      q.segment(a, 0, a, b, C.faint, 1.2, [3, 3]); q.segment(0, b, a, b, C.faint, 1.2, [3, 3]);
+      if (r > 0.3) q.path(arcPts(Math.min(0.7, r * 0.5), 0, th), C.c, 1.8);
+      q.segment(0, 0, a, b, C.a, 2.4);
+      if (st.conj) { q.segment(0, 0, a, -b, C.b, 2, [5, 4]); q.dot(a, -b, C.b, 4.5, true); q.text(a, -b, 'z*', { color: C.b, dx: 9, dy: 15, weight: 600 }); }
+      q.dot(a, b, C.a, 6); q.text(a, b, 'z', { color: C.a, dx: 10, dy: -9, weight: 600, size: 14 });
+    };
+    p.drag((ev, pt) => { st.a = clamp(Math.round(pt.x * 10) / 10, -3, 3); st.b = clamp(Math.round(pt.y * 10) / 10, -3, 3); sa.set(st.a, true); sb.set(st.b, true); upd(true); });
+    function upd() {
+      p.render();
+      const { a, b } = st, { r, th } = polarOf(a, b);
+      let adj = '';
+      if (r < 1e-9) adj = 'z = 0: the angle is undefined.';
+      else if (a === 0) adj = 'a = 0, so θ = ' + (b > 0 ? '+90°' : '−90°') + ' directly.';
+      else {
+        const raw = (Math.atan(b / a) * 180) / Math.PI;
+        const rule = a > 0 ? 'a > 0: no adjustment' : b > 0 ? 'a < 0, b > 0: add 180°' : b < 0 ? 'a < 0, b < 0: subtract 180°' : 'a < 0, b = 0: θ = ±180°';
+        adj = 'tan⁻¹(b/a) = ' + fmt(raw, 1) + '° (a calculator only returns −90° to 90°). ' + rule + '.';
+      }
+      const kind = b === 0 ? 'real signal (on the horizontal axis)' : a === 0 ? 'purely imaginary (on the vertical axis)' : '';
+      rd.innerHTML = '<p>' + T('z=a+jb=' + n(a, 1) + (b < 0 ? '-' : '+') + 'j' + n(Math.abs(b), 1)) + '</p><p>' + T('z=re^{j\\theta}=' + n(r, 2) + 'e^{j' + n((th * 180) / Math.PI, 1) + '^\\circ}') + (r > 1e-9 ? ' ' + T('=' + n(r, 2) + 'e^{j' + n(th / Math.PI, 3) + '\\pi}') : '') + '</p>' + (st.conj ? '<p>' + T('z^*=a-jb=' + n(a, 1) + (b > 0 ? '-' : '+') + 'j' + n(Math.abs(b), 1) + '=re^{-j\\theta}') + '</p>' : '') + '<p class="k">' + adj + '</p>' + (kind ? '<p>' + chip(kind, 'yes') + '</p>' : '');
+    }
+    upd();
+  };
+
+  /* ---------- complex arithmetic ---------- */
+  W.carith = function (host) {
+    const st = { z1: [2, 1], z2: [1, -1.5], op: 'mul', act: 0 };
+    const [L, R] = split(host);
+    const p = new Plot(L, { aspect: 1, pad: [10, 10, 10, 10], label: 'Complex plane with z1, z2 and the result. Drag z1 or z2.' });
+    seg(R, [{ v: 'add', label: 'z₁ + z₂' }, { v: 'sub', label: 'z₁ − z₂' }, { v: 'mul', label: 'z₁ × z₂' }, { v: 'div', label: 'z₁ ÷ z₂' }], 'mul', (v) => { st.op = v; upd(); });
+    key(R, [[C.a, 'z₁'], [C.b, 'z₂'], [C.ink, 'result']]);
+    const rd = readout(R);
+    const res = () => {
+      const [a1, b1] = st.z1, [a2, b2] = st.z2;
+      if (st.op === 'add') return [a1 + a2, b1 + b2];
+      if (st.op === 'sub') return [a1 - a2, b1 - b2];
+      if (st.op === 'mul') return [a1 * a2 - b1 * b2, a1 * b2 + b1 * a2];
+      const d = a2 * a2 + b2 * b2; return d < 1e-9 ? [NaN, NaN] : [(a1 * a2 + b1 * b2) / d, (b1 * a2 - a1 * b2) / d];
+    };
+    p.drawFn = (q) => {
+      plane(q, 5, 1);
+      const [a1, b1] = st.z1, [a2, b2] = st.z2, [a3, b3] = res();
+      if (st.op === 'add') { q.segment(a1, b1, a3, b3, C.faint, 1.4, [4, 4]); q.segment(a2, b2, a3, b3, C.faint, 1.4, [4, 4]); }
+      if (st.op === 'sub') { q.segment(a2, b2, a1, b1, C.faint, 1.6, [4, 4]); }
+      const t1 = Math.atan2(b1, a1), t2 = Math.atan2(b2, a2);
+      if (st.op === 'mul' || st.op === 'div') {
+        q.path(arcPts(0.6, 0, t1), C.a, 1.6); q.path(arcPts(0.9, 0, t2), C.b, 1.6);
+        if (isFinite(a3)) q.path(arcPts(1.25, 0, Math.atan2(b3, a3)), C.ink, 1.6, { dash: [4, 3] });
+      }
+      q.segment(0, 0, a1, b1, C.a, 2.2); q.segment(0, 0, a2, b2, C.b, 2.2);
+      if (isFinite(a3)) q.segment(0, 0, a3, b3, C.ink, 2.6);
+      q.dot(a1, b1, C.a, 5.5); q.dot(a2, b2, C.b, 5.5); if (isFinite(a3)) q.dot(a3, b3, C.ink, 5.5);
+      q.text(a1, b1, 'z₁', { color: C.a, dx: 9, dy: -8, weight: 600 }); q.text(a2, b2, 'z₂', { color: C.b, dx: 9, dy: -8, weight: 600 });
+      if (isFinite(a3)) q.text(a3, b3, 'result', { color: C.ink, dx: 9, dy: 16, weight: 600 });
+    };
+    p.drag((ev, pt) => {
+      if (ev === 'down') st.act = Math.hypot(pt.x - st.z1[0], pt.y - st.z1[1]) <= Math.hypot(pt.x - st.z2[0], pt.y - st.z2[1]) ? 0 : 1;
+      const v = [clamp(Math.round(pt.x * 10) / 10, -4.8, 4.8), clamp(Math.round(pt.y * 10) / 10, -4.8, 4.8)];
+      if (st.act === 0) st.z1 = v; else st.z2 = v; upd();
+    });
+    function upd() {
+      p.render();
+      const [a1, b1] = st.z1, [a2, b2] = st.z2, [a3, b3] = res();
+      const P1 = polarOf(a1, b1), P2 = polarOf(a2, b2), cx = (a, b) => n(a, 2) + (b < 0 ? '-' : '+') + 'j' + n(Math.abs(b), 2);
+      const pol = (P) => n(P.r, 2) + 'e^{j' + n(P.th, 2) + '}';
+      let f = '';
+      if (!isFinite(a3)) f = '<p class="k">Division by zero: z₂ = 0.</p>';
+      else {
+        const P3 = polarOf(a3, b3);
+        const easy = st.op === 'add' || st.op === 'sub'
+          ? T(st.op === 'add' ? '(a_1+a_2)+j(b_1+b_2)' : '(a_1-a_2)+j(b_1-b_2)') + ' <span class="k">Cartesian form is easiest.</span>'
+          : T(st.op === 'mul' ? 'r_1r_2\\,e^{j(\\theta_1+\\theta_2)}' : '\\tfrac{r_1}{r_2}\\,e^{j(\\theta_1-\\theta_2)}') + ' <span class="k">Exponential form is easiest.</span>';
+        f = '<p>' + easy + '</p><p>' + T('=' + cx(a3, b3) + '=' + pol(P3)) + '</p>';
+      }
+      rd.innerHTML = '<p>' + T('z_1=' + cx(a1, b1) + '=' + pol(P1)) + '</p><p>' + T('z_2=' + cx(a2, b2) + '=' + pol(P2)) + '</p>' + f;
+    }
+    upd();
+  };
+
+  /* ---------- Example 1-2: a rotating complex signal ---------- */
+  W.phasor1 = function (host) {
+    const st = { t: 0.5, play: false };
+    const [L, R] = split(host);
+    const p = new Plot(L, { aspect: 1, pad: [10, 10, 10, 10], label: 'The point z(t) circling the origin' });
+    const [pr, pm] = plots(R, [{ h: 120, label: 'Real part of z(t)', xname: 't (s)', yname: 'Re z(t)' }, { h: 120, label: 'Imaginary part of z(t)', xname: 't (s)', yname: 'Im z(t)' }]);
+    const sl = slider(R, { label: 'Time t', min: 0, max: 1, step: 0.005, value: 0.5, unit: ' s', on: (v) => { st.t = v; upd(); } });
+    const bt = h('div', { class: 'btns' }); R.appendChild(bt);
+    const pb = button(bt, 'Play', () => { st.play = !st.play; pb.textContent = st.play ? 'Pause' : 'Play'; st.play ? an.start() : an.stop(); });
+    button(bt, 'Jump to t = 0.5', () => { st.t = 0.5; sl.set(0.5, true); upd(); });
+    const rd = readout(host);
+    const re = (t) => Math.cos(TAU * t) + Math.sin(TAU * t), im = (t) => Math.sin(TAU * t) - Math.cos(TAU * t);
+    p.drawFn = (q) => {
+      plane(q, 1.9);
+      q.path(arcPts(Math.SQRT2, 0, TAU), C.line2, 1.2);
+      q.dot(1, -1, C.faint, 3.5); q.text(1, -1, 't = 0', { color: C.mute, dx: 8, dy: 14, size: 11.5 });
+      q.dot(-1, 1, C.faint, 3.5); q.text(-1, 1, 't = 0.5', { color: C.mute, dx: -8, dy: -8, size: 11.5, align: 'right' });
+      const a = re(st.t), b = im(st.t);
+      q.segment(a, 0, a, b, C.a, 1.2, [3, 3]); q.segment(0, b, a, b, C.c, 1.2, [3, 3]);
+      q.segment(0, 0, a, b, C.ink, 2.4); q.dot(a, b, C.b, 6);
+    };
+    pr.drawFn = (q) => { q.view(0, 1, -1.8, 1.8); q.grid({ sx: 0.25, sy: 1 }); q.line(re, C.a, 2.2); q.vline(st.t, C.faint, [3, 3]); q.dot(st.t, re(st.t), C.b); };
+    pm.drawFn = (q) => { q.view(0, 1, -1.8, 1.8); q.grid({ sx: 0.25, sy: 1 }); q.line(im, C.c, 2.2); q.vline(st.t, C.faint, [3, 3]); q.dot(st.t, im(st.t), C.b); };
+    const an = anim((dt) => { st.t = (st.t + dt * 0.25) % 1; sl.set(st.t, true); upd(); });
+    function upd() {
+      [p, pr, pm].forEach((q) => q.render());
+      const a = re(st.t), b = im(st.t), raw = Math.abs(a) < 1e-9 ? null : Math.atan(b / a), th = wrap(TAU * st.t - Math.PI / 4);
+      const rule = Math.abs(a) < 1e-9 ? 'Re z = 0, so the angle is ±π/2.' : a > 0 ? 'Re z > 0: no adjustment.' : b >= 0 ? 'Re z < 0, Im z > 0: add π.' : 'Re z < 0, Im z < 0: subtract π.';
+      rd.innerHTML = '<p>' + T('z(t)=(1-j)e^{j2\\pi t}=(\\cos2\\pi t+\\sin2\\pi t)+j(\\sin2\\pi t-\\cos2\\pi t)') + '</p><p>' + T('z(t)=\\sqrt2\\,e^{-j\\pi/4}e^{j2\\pi t}=\\sqrt2\\,e^{j(2\\pi t-\\pi/4)}') + '</p><p>At t = ' + fmt(st.t, 3) + ': z = ' + fmt(a, 2) + (b < 0 ? ' − j' : ' + j') + fmt(Math.abs(b), 2) + '. ' + (raw === null ? '' : 'Rectangular form gives tan⁻¹(Im/Re) = ' + pi(raw) + '; ' + rule + ' ') + '<b>∠z = ' + pi(th) + '</b>, the same as the exponential form gives directly.</p>';
+    }
+    upd();
+    return { onHide() { an.stop(); st.play = false; pb.textContent = 'Play'; } };
+  };
+
+  /* ---------- roots of a complex number ---------- */
+  W.roots = function (host) {
+    const st = { r: 64, th: 0, N: 6 };
+    const [L, R] = split(host);
+    const p = new Plot(L, { aspect: 1, pad: [10, 10, 10, 10], label: 'The N distinct roots of z' });
+    const pre = h('div', { class: 'btns' }); R.appendChild(pre);
+    let sr, st_, sn;
+    const setAll = (r, th, N) => { st.r = r; st.th = th; st.N = N; sr.set(r, true); st_.set(th, true); sn.set(N, true); upd(); };
+    button(pre, '64^(1/6)', () => setAll(64, 0, 6)); button(pre, '(j81)^(1/4)', () => setAll(81, 90, 4));
+    const rr = row(R); rr.style.gridTemplateColumns = '1fr';
+    sr = slider(rr, { label: 'Magnitude |z|', min: 1, max: 100, step: 1, value: 64, on: (v) => { st.r = v; upd(); } });
+    st_ = slider(rr, { label: 'Angle ∠z', min: -180, max: 180, step: 5, value: 0, unit: '°', fmt: (v) => fmt(v, 0), on: (v) => { st.th = v; upd(); } });
+    sn = slider(rr, { label: 'Root number N', min: 1, max: 12, step: 1, value: 6, fmt: (v) => fmt(v, 0), on: (v) => { st.N = v; upd(); } });
+    const rd = readout(R);
+    p.drawFn = (q) => {
+      const Rr = Math.pow(st.r, 1 / st.N), V = Rr * 1.45, th = (st.th * Math.PI) / 180;
+      q.view(-V, V, -V, V); q.grid({ sx: Rr / 2, sy: Rr / 2, xlab: false, ylab: false });
+      q.path(arcPts(Rr, 0, TAU), C.line2, 1.4);
+      const pts = []; for (let k = 0; k < st.N; k++) { const a = (th + TAU * k) / st.N; pts.push([Rr * Math.cos(a), Rr * Math.sin(a)]); }
+      if (st.N > 2) q.path(pts.concat([pts[0]]), C.aSoft.replace('.12', '.35'), 1.2);
+      pts.forEach((pt, k) => { q.segment(0, 0, pt[0], pt[1], C.ghost, 1, [2, 3]); q.dot(pt[0], pt[1], k ? C.a : C.b, 5.5); q.text(pt[0], pt[1], String(k), { color: k ? C.a : C.b, dx: pt[0] >= 0 ? 10 : -10, dy: pt[1] >= 0 ? -8 : 16, align: pt[0] >= 0 ? 'left' : 'right', weight: 600 }); });
+    };
+    function upd() {
+      p.render();
+      const Rr = Math.pow(st.r, 1 / st.N), th = (st.th * Math.PI) / 180;
+      let rows = '';
+      for (let k = 0; k < st.N; k++) {
+        const a = (th + TAU * k) / st.N;
+        rows += '<tr><td>' + k + '</td><td>' + fmt(Rr, 3) + ' ∠ ' + degs(a) + '</td><td>' + fmt(Rr * Math.cos(a), 3) + (Math.sin(a) < 0 ? ' − j' : ' + j') + fmt(Math.abs(Rr * Math.sin(a)), 3) + '</td></tr>';
+      }
+      rd.innerHTML = '<p>' + T('z^{1/N}=|z|^{1/N}e^{j(\\angle z+2\\pi k)/N},\\quad k=0,1,\\dots,N-1') + '</p><div class="scroll-x"><table class="tbl"><tr><th>k</th><th>root (polar)</th><th>root (rectangular)</th></tr>' + rows + '</table></div><p class="k">The roots sit evenly around a circle of radius |z|^(1/N), ' + degs(TAU / st.N) + ' apart. Adding 2π to ∠z does not change z, but it picks the next root.</p>';
+    }
+    upd();
+  };
+
+  /* ---------- 1.2.6 energy and power ---------- */
+  W.energy = function (host) {
+    const SG = {
+      exp: { label: 'Decaying exponential', f: (t, a) => (t >= 0 ? Math.exp(-a * t) : 0), tex: 'e^{-\\alpha t}u(t)', E: (a) => 1 / (2 * a), P: () => 0, kind: 'energy' },
+      pulse: { label: 'Pulse', f: (t, a) => (Math.abs(t) <= 0.5 ? a : 0), tex: '\\alpha\\operatorname{rect}(t)', E: (a) => a * a, P: () => 0, kind: 'energy' },
+      sine: { label: 'Sine', f: (t, a) => a * Math.sin(TAU * t), tex: '\\alpha\\sin 2\\pi t', E: () => Infinity, P: (a) => (a * a) / 2, kind: 'power' },
+      saw: { label: 'Sawtooth', f: (t, a) => a * (t - Math.floor(t)), tex: '\\alpha\\,(t \\bmod 1)', E: () => Infinity, P: (a) => (a * a) / 3, kind: 'power' },
+      ramp: { label: 'Ramp', f: (t, a) => (t >= 0 ? a * t : 0), tex: '\\alpha t\\,u(t)', E: () => Infinity, P: () => Infinity, kind: 'neither' },
+    };
+    const st = { sig: 'exp', a: 1, tau: 6 };
+    let cu = { x: [], E: [], P: [] };
+    const s0 = h('div'); host.appendChild(s0);
+    seg(s0, Object.keys(SG).map((k) => ({ v: k, label: SG[k].label })), 'exp', (v) => { st.sig = v; calc(); });
+    const p1 = plots(host, [{ h: 190, label: 'Signal and its squared value in the window', xname: 't', yname: 'x(t)' }])[0];
+    const [p2, p3] = plots(host, [{ h: 170, label: 'Energy in the window', xname: 'τ', yname: 'E(τ)' }, { h: 170, label: 'Average power in the window', xname: 'τ', yname: 'P(τ) = E(τ) ÷ 2τ' }], 2);
+    const rd = readout(host);
+    function calc() {
+      const F = SG[st.sig].f, d = 0.01, N = 6000, x = [], E = [], P = []; let s = 0;
+      for (let i = 0; i < N; i++) {
+        const t = (i + 0.5) * d; s += (F(t, st.a) ** 2 + F(-t, st.a) ** 2) * d;
+        if (i % 5 === 4) { const tau = (i + 1) * d; x.push(tau); E.push(s); P.push(s / (2 * tau)); }
+      }
+      cu = { x, E, P }; upd();
+    }
+    p1.drawFn = (p) => {
+      const F = SG[st.sig].f, V = Math.max(4, st.tau * 1.12), ym = st.sig === 'ramp' ? Math.min(st.a * V, 60) : Math.max(1, st.a) * 1.4;
+      p.view(-V, V, -ym * (st.sig === 'sine' ? 1 : 0.25), ym); p.grid({});
+      p.area((t) => F(t, st.a) ** 2, C.bSoft, 0, -st.tau, st.tau);
+      p.line((t) => F(t, st.a), C.a, 2); p.vline(-st.tau, C.faint, [3, 3]); p.vline(st.tau, C.faint, [3, 3]);
+    };
+    const curve = (p, key, color, limit) => {
+      const ys = cu[key], mx = Math.max(...ys, 1e-6), S = SG[st.sig];
+      p.view(0, 60, 0, mx * 1.12); p.grid({});
+      if (isFinite(limit) && limit > 0) { p.hline(limit, C.c, [6, 4], 1.4); p.text(60, limit, 'limit ' + fmt(limit, 2), { color: C.c, align: 'right', dy: -6 }); }
+      p.line({ x: cu.x, y: ys }, color, 2.2);
+      const k = Math.min(ys.length - 1, Math.max(0, Math.round(st.tau / 0.05) - 1)); p.dot(st.tau, ys[k], C.ink);
+    };
+    p2.drawFn = (p) => curve(p, 'E', C.a, SG[st.sig].E(st.a));
+    p3.drawFn = (p) => curve(p, 'P', C.b, SG[st.sig].P(st.a));
+    function upd() {
+      [p1, p2, p3].forEach((p) => p.render());
+      const S = SG[st.sig], k = Math.min(cu.E.length - 1, Math.max(0, Math.round(st.tau / 0.05) - 1)), E = S.E(st.a), P = S.P(st.a);
+      const verdict = S.kind === 'energy' ? 'Energy signal: 0 < E < ∞, so P = 0' : S.kind === 'power' ? 'Power signal: 0 < P < ∞, so E = ∞' : 'Neither: both E and P are infinite';
+      rd.innerHTML = '<div class="chips">' + chip(verdict, S.kind === 'neither' ? 'no' : 'yes') + '</div><p>x(t) = ' + T(S.tex) + '. Inside ±' + fmt(st.tau, 1) + ': E = <b>' + fmt(cu.E[k], 2) + '</b>, P = <b>' + fmt(cu.P[k], 3) + '</b>. As τ → ∞: E → <b>' + fmt(E, 2) + '</b>, P → <b>' + fmt(P, 3) + '</b>.</p>' + (S.kind === 'power' && st.sig === 'saw' ? '<p class="k">' + T('P=\\alpha^2/3') + ' for a ramp of height α repeated every second. All bounded periodic signals are power signals.</p>' : '') + (S.kind === 'neither' ? '<p class="k">The ramp grows without bound, so even the average of x² diverges.</p>' : '');
+    }
+    const r = row(host);
+    slider(r, { label: 'Amplitude or rate α', min: 0.3, max: 3, step: 0.1, value: 1, on: (v) => { st.a = v; calc(); } });
+    slider(r, { label: 'Window half-width τ', min: 0.5, max: 60, step: 0.5, value: 6, on: (v) => { st.tau = v; upd(); } });
+    calc();
+  };
+
+  /* ---------- 1.3 basic signals ---------- */
+  W.basic = function (host) {
+    const st = { sig: 'u', T: 2, a: 1 };
+    const SG = {
+      u: { label: 'u(t)', f: () => (t) => (t >= 0 ? 1 : 0), tex: 'u(t)=\\begin{cases}1,&t\\ge0\\\\0,&t<0\\end{cases}', note: 'The unit step switches on at t = 0. A pulse is a difference of two steps: rect(t/T) = u(t + T/2) − u(t − T/2).' },
+      sgn: { label: 'sgn(t)', f: () => (t) => (t >= 0 ? 1 : -1), tex: '\\operatorname{sgn}(t)=\\begin{cases}+1,&t\\ge0\\\\-1,&t<0\\end{cases}', note: 'The sign function reports which side of zero t is on. It equals 2u(t) − 1.' },
+      rect: { label: 'rect(t/T)', f: () => (t) => (Math.abs(t / st.T) <= 0.5 ? 1 : 0), tex: '\\operatorname{rect}\\!\\left(\\tfrac tT\\right)=\\begin{cases}1,&|t|\\le T/2\\\\0,&\\text{elsewhere}\\end{cases}', note: 'A rectangle of width T and height 1, centred on zero.' },
+      tri: { label: 'tri(t/T)', f: () => (t) => tri(t / st.T), tex: '\\operatorname{tri}\\!\\left(\\tfrac tT\\right)=\\begin{cases}1-|t|/T,&|t|\\le T\\\\0,&|t|>T\\end{cases}', note: 'A triangle of half-width T and height 1.' },
+      sinc: { label: 'sinc(t/T)', f: () => (t) => sinc(t / st.T), tex: '\\operatorname{sinc}\\!\\left(\\tfrac tT\\right)=\\begin{cases}\\dfrac{\\sin(\\pi t/T)}{\\pi t/T},&t\\ne0\\\\1,&t=0\\end{cases}', note: 'Zero at every nonzero multiple of T. The main lobe is 2T wide.' },
+      rexp: { label: 'e^(−αt)u(t)', f: () => (t) => (t >= 0 ? Math.exp(-st.a * t) : 0), tex: 'e^{-\\alpha t}u(t),\\quad\\alpha>0', note: 'A right-sided decaying exponential. It falls to 37% of its start after 1/α.' },
+      texp: { label: 'e^(−α|t|)', f: () => (t) => Math.exp(-st.a * Math.abs(t)), tex: 'e^{-\\alpha|t|},\\quad\\alpha>0', note: 'A two-sided decaying exponential: the same decay running away from t = 0 in both directions.' },
+    };
+    const s0 = h('div'); host.appendChild(s0);
+    seg(s0, Object.keys(SG).map((k) => ({ v: k, label: SG[k].label })), 'u', (v) => { st.sig = v; upd(); });
+    const p = plots(host, [{ h: 260, label: 'A basic signal', xname: 't', yname: 'x(t)' }])[0];
+    const rd = readout(host);
+    const r = row(host);
+    const sT = slider(r, { label: 'Width T', min: 0.5, max: 3, step: 0.1, value: 2, on: (v) => { st.T = v; upd(); } });
+    const sA = slider(r, { label: 'Decay rate α', min: 0.2, max: 3, step: 0.1, value: 1, on: (v) => { st.a = v; upd(); } });
+    p.drawFn = (q) => {
+      const f = SG[st.sig].f(); q.view(-6, 6, -0.6, 1.5); q.grid({ sx: 1, sy: 0.5 });
+      q.line(f, C.a, 2.6);
+      const k = st.sig;
+      if (k === 'u') { q.dot(0, 1, C.a, 4.5); q.dot(0, 0, C.a, 4.5, true); }
+      if (k === 'sgn') { q.dot(0, 1, C.a, 4.5); q.dot(0, -1, C.a, 4.5, true); }
+      if (k === 'rect') { [-1, 1].forEach((s) => { q.dot(s * st.T / 2, 1, C.a, 4.5); q.dot(s * st.T / 2, 0, C.a, 4.5, true); }); q.dim(-st.T / 2, st.T / 2, 1.25, 'T = ' + fmt(st.T, 1), C.mute); }
+      if (k === 'tri') q.dim(-st.T, st.T, 1.25, '2T', C.mute);
+      if (k === 'sinc') { for (let m = 1; m * st.T <= 6; m++) { q.dot(m * st.T, 0, C.b, 3.2); q.dot(-m * st.T, 0, C.b, 3.2); } q.text(st.T, 0, 'T', { color: C.b, dy: 18, align: 'center' }); }
+      if (k === 'rexp' || k === 'texp') { q.dot(1 / st.a, Math.exp(-1), C.b, 4); q.text(1 / st.a, Math.exp(-1), '1/α', { color: C.b, dx: 8, dy: -8 }); }
+    };
+    function upd() {
+      const S = SG[st.sig];
+      sT.el.style.opacity = ['rect', 'tri', 'sinc'].includes(st.sig) ? 1 : 0.35; sA.el.style.opacity = ['rexp', 'texp'].includes(st.sig) ? 1 : 0.35;
+      p.render();
+      rd.innerHTML = '<p>' + T(S.tex, true) + '</p><p class="k">' + S.note + '</p>';
+    }
+    upd();
+  };
+
+  /* ---------- 1.3.H sinusoids ---------- */
+  W.sinus = function (host) {
+    const st = { mode: 'cos', A: 1.5, f: 1, ph: 0.6 };
+    const s0 = h('div'); host.appendChild(s0);
+    seg(s0, [{ v: 'cos', label: 'Cosine' }, { v: 'sin', label: 'Sine' }, { v: 'cx', label: 'Complex exponential' }], 'cos', (v) => { st.mode = v; upd(); });
+    const p = plots(host, [{ h: 250, label: 'A sinusoid', xname: 't (s)', yname: 'x(t)' }])[0];
+    const rd = readout(host);
+    const arg = (t) => TAU * st.f * t + st.ph;
+    p.drawFn = (q) => {
+      q.view(-1, 2, -2.4, 2.4); q.grid({ sx: 0.5, sy: 1 });
+      if (st.mode === 'cx') { q.line((t) => st.A * Math.cos(arg(t)), C.a, 2.2); q.line((t) => st.A * Math.sin(arg(t)), C.c, 2.2); }
+      else q.line((t) => st.A * (st.mode === 'cos' ? Math.cos(arg(t)) : Math.sin(arg(t))), C.a, 2.4);
+      const T0 = 1 / st.f, off = st.mode === 'sin' ? Math.PI / 2 : 0;
+      const t1 = ((((off - st.ph) / (TAU * st.f)) % T0) + T0) % T0;
+      q.dot(t1, st.A, C.b, 4.5); q.dot(t1 + T0, st.A, C.b, 4.5);
+      q.dim(t1, t1 + T0, st.A * 1.18 + 0.2, 'T₀ = ' + fmt(T0, 2) + ' s', C.b);
+    };
+    function upd() {
+      p.render();
+      const e = '\\omega_0t+\\varphi';
+      const f = st.mode === 'cos' ? 'A\\cos(' + e + ')=\\tfrac A2e^{j(' + e + ')}+\\tfrac A2e^{-j(' + e + ')}'
+        : st.mode === 'sin' ? 'A\\sin(' + e + ')=\\tfrac{A}{2j}e^{j(' + e + ')}-\\tfrac{A}{2j}e^{-j(' + e + ')}'
+          : 'Ae^{j(' + e + ')}=A\\cos(' + e + ')+jA\\sin(' + e + ')';
+      rd.innerHTML = (st.mode === 'cx' ? '<div class="key"><span><i style="border-top-color:' + C.a + '"></i>real part</span><span><i style="border-top-color:' + C.c + '"></i>imaginary part</span></div>' : '') + '<p>' + T(f) + '</p><p>' + T('\\omega_0=2\\pi f_0=' + n(TAU * st.f, 2) + '\\ \\text{rad/s},\\quad T_0=\\tfrac1{f_0}=' + n(1 / st.f, 2) + '\\ \\text{s},\\quad \\varphi=' + n(st.ph, 2) + '\\ \\text{rad}') + '</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Amplitude A', min: 0.5, max: 2, step: 0.1, value: 1.5, on: (v) => { st.A = v; upd(); } });
+    slider(r, { label: 'Frequency f₀', min: 0.5, max: 4, step: 0.25, value: 1, unit: ' Hz', on: (v) => { st.f = v; upd(); } });
+    slider(r, { label: 'Phase φ', min: -3.14, max: 3.14, step: 0.05, value: 0.6, unit: ' rad', on: (v) => { st.ph = v; upd(); } });
+    upd();
+  };
+})();
+
+/* lec2.js */
+/* Lecture 2: time-domain operations and the Dirac impulse. */
+(function () {
+  'use strict';
+  const { W, C, h, Plot, slider, seg, button, plots, readout, row, key, chip, T, fmt, n, lin, clamp, TAU, sinc, rect, tri, ustep } = SS;
+
+  const pw = (pts) => (t) => {
+    if (t < pts[0][0] || t > pts[pts.length - 1][0]) return 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (t <= pts[i + 1][0]) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; return x1 === x0 ? y1 : y0 + ((y1 - y0) * (t - x0)) / (x1 - x0); }
+    }
+    return 0;
+  };
+  const BASE = [[-3, 0], [-1.5, 2], [0, 1], [2, 3], [4, 1], [6, 0]];
+  const base = pw(BASE);
+
+  /* ---------- 2.1.1 time scaling ---------- */
+  W.scale = function (host) {
+    const st = { a: 2 };
+    const s0 = h('div'); host.appendChild(s0);
+    let sl;
+    const sg = seg(s0, [{ v: -1, label: 'α = −1 reversal' }, { v: 2, label: 'α = 2 contraction' }, { v: 0.6, label: 'α = 0.6 expansion' }, { v: 1, label: 'α = 1 original' }], 2, (v) => { st.a = v; sl.set(v, true); upd(); });
+    const p = plots(host, [{ h: 250, label: 'x(t) and its time-scaled version', xname: 't', yname: 'x(αt)' }])[0];
+    key(host, [[C.ghost, 'x(t)'], [C.a, 'x(αt)']]);
+    const rd = readout(host);
+    const eff = () => (Math.abs(st.a) < 0.3 ? (st.a < 0 ? -0.3 : 0.3) : st.a);
+    p.drawFn = (q) => {
+      const a = eff(); q.view(-14, 14, -0.7, 4); q.grid({ sx: 2, sy: 1 });
+      q.area(base, 'rgba(154,160,176,.16)'); q.line(base, C.ghost, 2);
+      q.line((t) => base(a * t), C.a, 2.6);
+      BASE.forEach(([t0, y0]) => { q.segment(t0, y0, t0 / a, y0, C.faint, 1, [2, 3]); q.dot(t0 / a, y0, C.a, 3.2); });
+    };
+    function upd() {
+      p.render();
+      const a = eff(), lo = Math.min(-3 / a, 6 / a), hi = Math.max(-3 / a, 6 / a);
+      const name = a === -1 ? 'time reversal' : a < 0 ? 'reversal with ' + (-a > 1 ? 'contraction' : 'expansion') : a > 1 ? 'contraction' : a < 1 ? 'expansion' : 'no change';
+      rd.innerHTML = '<p>' + T('x(\\alpha t)\\text{ with }\\alpha=' + n(a, 1)) + ': <b>' + name + '</b>. Every point t₀ of x(t) lands at t₀/α, so the support [−3, 6] becomes <b>[' + fmt(lo, 2) + ', ' + fmt(hi, 2) + ']</b>.</p><p class="k">α > 1 squeezes the signal toward t = 0. 0 < α < 1 stretches it. A negative α also flips it left to right.</p>';
+    }
+    sl = slider(host, { label: 'Scaling factor α', min: -3, max: 3, step: 0.1, value: 2, on: (v) => { st.a = v; sg.set('none', true); upd(); } });
+    upd();
+  };
+
+  /* ---------- 2.1.2 time shifting ---------- */
+  W.shift = function (host) {
+    const st = { b: 4 };
+    const p = plots(host, [{ h: 250, label: 'x(t) and its time-shifted version', xname: 't', yname: 'x(t − β)' }])[0];
+    key(host, [[C.ghost, 'x(t)'], [C.a, 'x(t − β)']]);
+    const rd = readout(host);
+    p.drawFn = (q) => {
+      q.view(-12, 14, -0.7, 4); q.grid({ sx: 2, sy: 1 });
+      q.area(base, 'rgba(154,160,176,.16)'); q.line(base, C.ghost, 2);
+      q.line((t) => base(t - st.b), C.a, 2.6);
+      BASE.forEach(([t0, y0]) => { q.dot(t0 + st.b, y0, C.a, 3.2); });
+      if (st.b) q.dim(2, 2 + st.b, 3.45, (st.b > 0 ? '→ ' : '← ') + fmt(Math.abs(st.b), 1), C.b);
+    };
+    function upd() {
+      p.render();
+      rd.innerHTML = '<p>' + T('x(t-\\beta)\\text{ with }\\beta=' + n(st.b, 1)) + ': ' + (st.b > 0 ? '<b>delayed</b> by ' + fmt(st.b, 1) + ' (moves right)' : st.b < 0 ? '<b>advanced</b> by ' + fmt(-st.b, 1) + ' (moves left)' : 'unchanged') + '. The support [−3, 6] becomes <b>[' + fmt(-3 + st.b, 1) + ', ' + fmt(6 + st.b, 1) + ']</b>.</p><p class="k">Replace t by (t − β), which is the same as adding β to every point on the time axis.</p>';
+    }
+    slider(host, { label: 'Shift β', min: -8, max: 8, step: 0.5, value: 4, on: (v) => { st.b = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- Example 2-1: scale, reverse and shift together ---------- */
+  W.ex21 = function (host) {
+    const st = { stage: 'z', t: -3 };
+    const w = (t) => (t >= -2 && t < 4 ? t : 0);
+    const ST = {
+      w: { f: w, arg: (t) => t, rule: 'The starting signal: w(t) = t for −2 ≤ t < 4, and 0 elsewhere.', form: 'w(t)', sup: [-2, 4], txt: '−2 ≤ t < 4' },
+      x: { f: (t) => w(t - 1), arg: (t) => t - 1, rule: 'Replace t by t − 1 in w(t): delay by 1.', form: 'x(t)=w(t-1)', sup: [-1, 5], txt: '−1 ≤ t < 5' },
+      y: { f: (t) => w(-t - 1), arg: (t) => -t - 1, rule: 'Replace t by −t in x(t): flip left to right.', form: 'y(t)=x(-t)=w(-t-1)', sup: [-5, 1], txt: '−5 < t ≤ 1' },
+      z: { f: (t) => w((-2 * t) / 3 - 1), arg: (t) => (-2 * t) / 3 - 1, rule: 'Replace t by 2t/3 in y(t): stretch by 3/2.', form: 'z(t)=y(2t/3)=x(-2t/3)=w(-\\tfrac23t-1)', sup: [-7.5, 1.5], txt: '−7.5 < t ≤ 1.5' },
+    };
+    const order = ['w', 'x', 'y', 'z'], colors = { w: C.ghost, x: C.ghost, y: C.ghost };
+    const s0 = h('div'); host.appendChild(s0);
+    seg(s0, [{ v: 'w', label: 'w(t)' }, { v: 'x', label: 'x(t) = w(t − 1)' }, { v: 'y', label: 'y(t) = x(−t)' }, { v: 'z', label: 'z(t) = y(2t/3)' }], 'z', (v) => { st.stage = v; upd(); });
+    const p = plots(host, [{ h: 260, label: 'Each stage of Example 2-1', xname: 't', yname: 'value' }])[0];
+    key(host, [[C.a, 'current stage'], [C.b, 'previous stage', true], [C.ghost, 'earlier stages']]);
+    const rd = readout(host);
+    p.drawFn = (q) => {
+      q.view(-9, 7, -3, 5); q.grid({ sx: 1, sy: 1 });
+      const k = order.indexOf(st.stage);
+      for (let i = 0; i < k - 1; i++) q.line(ST[order[i]].f, C.ghost, 1.4);
+      if (k > 0) q.line(ST[order[k - 1]].f, C.b, 1.8, { dash: [6, 4] });
+      q.line(ST[st.stage].f, C.a, 2.8);
+      const v = ST[st.stage].f(st.t); q.vline(st.t, C.faint, [3, 3]); q.dot(st.t, v, C.a, 5);
+    };
+    function upd() {
+      p.render();
+      const S = ST[st.stage], a = S.arg(st.t), v = S.f(st.t);
+      rd.innerHTML = '<p>' + S.rule + '</p><p>' + T(S.form, true) + '</p><p class="k">At t = ' + fmt(st.t, 1) + ', the argument of w is ' + fmt(a, 2) + ', so the value is ' + fmt(v, 2) + '. The signal is nonzero for ' + S.txt + '.</p>';
+    }
+    slider(host, { label: 'Probe time t', min: -9, max: 7, step: 0.1, value: -3, on: (v) => { st.t = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- 2.1.3 sum of two signals ---------- */
+  W.sum = function (host) {
+    const st = { A1: 4, W1: 8, s1: 0, A2: 2, W2: 4, s2: 6, t: 4 };
+    const f1 = (t) => st.A1 * tri((t - st.s1) / st.W1), f2 = (t) => st.A2 * tri((t - st.s2) / st.W2);
+    const p = plots(host, [{ h: 270, label: 'Two triangles and their sum', xname: 't', yname: 'x(t)' }])[0];
+    key(host, [[C.a, 'first triangle', true], [C.c, 'second triangle', true], [C.b, 'sum']]);
+    const rd = readout(host);
+    p.drawFn = (q) => {
+      q.view(-12, 16, -1, 6); q.grid({ sx: 2, sy: 1 });
+      q.area(f1, C.aSoft); q.area(f2, C.cSoft);
+      q.line(f1, C.a, 1.8, { dash: [3, 4] }); q.line(f2, C.c, 1.8, { dash: [3, 4] });
+      q.line((t) => f1(t) + f2(t), C.b, 2.8);
+      q.vline(st.t, C.faint, [3, 3]); q.dot(st.t, f1(st.t), C.a, 4); q.dot(st.t, f2(st.t), C.c, 4); q.dot(st.t, f1(st.t) + f2(st.t), C.b, 5.5);
+    };
+    function upd() {
+      p.render();
+      rd.innerHTML = '<p>' + T('x(t)=' + n(st.A1, 1) + '\\operatorname{tri}\\!\\left(\\tfrac{t' + (st.s1 ? (st.s1 < 0 ? '+' : '-') + n(Math.abs(st.s1), 1) : '') + '}{' + n(st.W1, 1) + '}\\right)+' + n(st.A2, 1) + '\\operatorname{tri}\\!\\left(\\tfrac{t' + (st.s2 ? (st.s2 < 0 ? '+' : '-') + n(Math.abs(st.s2), 1) : '') + '}{' + n(st.W2, 1) + '}\\right)') + '</p><p>At t = ' + fmt(st.t, 1) + ': ' + fmt(f1(st.t), 2) + ' + ' + fmt(f2(st.t), 2) + ' = <b>' + fmt(f1(st.t) + f2(st.t), 2) + '</b>. The sum is built one time point at a time.</p>';
+    }
+    const r = row(host);
+    [['A1', 'First height', 1, 5, 0.5, ''], ['W1', 'First half-width', 2, 10, 0.5, ''], ['s1', 'First centre', -6, 8, 0.5, ''], ['A2', 'Second height', 1, 5, 0.5, ''], ['W2', 'Second half-width', 2, 10, 0.5, ''], ['s2', 'Second centre', -6, 12, 0.5, ''], ['t', 'Probe time t', -12, 16, 0.5, '']].forEach(([k, label, a, b, s]) => slider(r, { label, min: a, max: b, step: s, value: st[k], on: (v) => { st[k] = v; upd(); } }));
+    upd();
+  };
+
+  /* ---------- 2.1.4 product and windowing ---------- */
+  W.product = function (host) {
+    const st = { mode: 'a', f: 1, Wd: 4, t: -0.5 };
+    const S = {
+      a: { x: (t) => 2 * tri(t / 2), y: (t) => (t >= -1 && t < 0 ? 0.5 : t >= 0 && t < 1 ? -0.5 : 0), v: [-3, 3, -1.2, 2.4], yv: [-0.9, 0.9] },
+      b: { x: (t) => 2 * Math.cos(TAU * st.f * t), y: (t) => (Math.abs(t) <= st.Wd / 2 ? 1.5 : 0), v: [-6, 6, -2.6, 2.6], yv: [-0.5, 2.1] },
+    };
+    const s0 = h('div'); host.appendChild(s0);
+    seg(s0, [{ v: 'a', label: 'Example 2-3(a): triangle × two-level step' }, { v: 'b', label: 'Example 2-3(b): windowing a cosine' }], 'a', (v) => { st.mode = v; upd(); });
+    const [px, py, pz] = plots(host, [{ h: 130, label: 'x(t)', yname: 'x(t)' }, { h: 110, label: 'y(t)', yname: 'y(t)' }, { h: 140, label: 'z(t) = x(t) × y(t)', xname: 't', yname: 'z(t) = x(t) y(t)' }]);
+    const rd = readout(host);
+    const mkd = (p, fn, color, yfn) => { p.drawFn = (q) => { const s = S[st.mode]; q.view(s.v[0], s.v[1], yfn(s)[0], yfn(s)[1]); q.grid({ sy: 1 }); q.line(fn(s), color, 2.4); q.vline(st.t, C.faint, [3, 3]); q.dot(st.t, fn(s)(st.t), color, 4.5); }; };
+    mkd(px, (s) => s.x, C.a, (s) => [-2.4, 2.4]); mkd(py, (s) => s.y, C.c, (s) => s.yv); mkd(pz, (s) => (t) => s.x(t) * s.y(t), C.ink, () => [-3.2, 3.2]);
+    const r = row(host);
+    const sf = slider(r, { label: 'Cosine frequency (b)', min: 0.5, max: 3, step: 0.25, value: 1, unit: ' Hz', on: (v) => { st.f = v; upd(); } });
+    const sw = slider(r, { label: 'Window width (b)', min: 1, max: 10, step: 0.5, value: 4, on: (v) => { st.Wd = v; upd(); } });
+    slider(r, { label: 'Probe time t', min: -6, max: 6, step: 0.1, value: -0.5, on: (v) => { st.t = v; upd(); } });
+    function upd() {
+      [px, py, pz].forEach((p) => p.render());
+      sf.el.style.opacity = sw.el.style.opacity = st.mode === 'b' ? 1 : 0.35;
+      const s = S[st.mode], X = s.x(st.t), Y = s.y(st.t);
+      rd.innerHTML = '<p>At t = ' + fmt(st.t, 1) + ': x × y = ' + fmt(X, 2) + ' × ' + fmt(Y, 2) + ' = <b>' + fmt(X * Y, 2) + '</b>.</p><p class="k">' + (st.mode === 'a' ? 'Where y is 0 the product is 0. Where y is ±0.5 the product is the triangle scaled and flipped.' : 'The window y(t) passes x(t) unchanged (times 1.5) inside its width and blocks it outside. This is how a long signal is cut to a short piece.') + '</p>';
+    }
+    upd();
+  };
+
+  /* ---------- 2.1.5 convolution ---------- */
+  W.conv = function (host) {
+    const PAIRS = {
+      A: { label: '4e^(−t)u(t) ∗ 3e^(−t)u(t)', x: (t) => (t >= 0 ? 4 * Math.exp(-t) : 0), y: (t) => (t >= 0 ? 3 * Math.exp(-t) : 0), tex: '4e^{-t}u(t)*3e^{-t}u(t)=12\\,t\\,e^{-t}u(t)' },
+      B: { label: 'rect(t/2) ∗ rect(t/2)', x: (t) => rect(t / 2), y: (t) => rect(t / 2), tex: '\\operatorname{rect}(t/2)*\\operatorname{rect}(t/2)=2\\operatorname{tri}(t/2)' },
+      C: { label: 'rect(t/2) ∗ e^(−t)u(t)', x: (t) => rect(t / 2), y: (t) => (t >= 0 ? Math.exp(-t) : 0), tex: '\\operatorname{rect}(t/2)*e^{-t}u(t)' },
+    };
+    const st = { k: 'A', swap: false, t: 1 };
+    const cache = {};
+    const fx = () => (st.swap ? PAIRS[st.k].y : PAIRS[st.k].x), fy = () => (st.swap ? PAIRS[st.k].x : PAIRS[st.k].y);
+    const Z = () => {
+      const key = st.k + st.swap;
+      if (cache[key]) return cache[key];
+      const a = fx(), b = fy(), xs = lin(-4, 8, 241), ys = xs.map((t) => { let s = 0; for (let u = -6; u < 10; u += 0.02) s += a(u + 0.01) * b(t - u - 0.01) * 0.02; return s; });
+      return (cache[key] = { x: xs, y: ys });
+    };
+    const s0 = h('div'); host.appendChild(s0);
+    seg(s0, Object.keys(PAIRS).map((k) => ({ v: k, label: PAIRS[k].label })), 'A', (v) => { st.k = v; upd(); });
+    const [p1, p2] = plots(host, [{ h: 220, label: 'x(α) and the flipped, shifted y(t − α)', xname: 'α', yname: 'integrand' }, { h: 180, label: 'The convolution z(t)', xname: 't', yname: 'z(t)' }]);
+    key(host, [[C.a, 'x(α)'], [C.b, 'y(t − α), flipped and shifted'], [C.c, 'product: area = z(t)']]);
+    const rd = readout(host);
+    const cur = () => { const a = fx(), b = fy(); let s = 0; for (let u = -6; u < 10; u += 0.01) s += a(u + 0.005) * b(st.t - u - 0.005) * 0.01; return s; };
+    p1.drawFn = (q) => {
+      const a = fx(), b = fy(), zz = Z(), top = Math.max(...zz.y) > 0 ? 4.6 : 1.6;
+      q.view(-4, 8, -0.3, st.k === 'A' ? 4.6 : 2.4); q.grid({ sy: 1 });
+      q.area((u) => a(u) * b(st.t - u), C.cSoft); q.line((u) => a(u) * b(st.t - u), C.c, 1.4);
+      q.line(a, C.a, 2.4); q.line((u) => b(st.t - u), C.b, 2.4, { dash: [6, 4] });
+      q.vline(st.t, C.faint, [3, 3]);
+    };
+    p2.drawFn = (q) => {
+      const zz = Z(), mx = Math.max(...zz.y, 0.1);
+      q.view(-4, 8, -mx * 0.1, mx * 1.2); q.grid({});
+      q.line(zz, C.ghost, 2);
+      const xs = [], ys = []; zz.x.forEach((t, i) => { if (t <= st.t + 1e-9) { xs.push(t); ys.push(zz.y[i]); } });
+      q.line({ x: xs, y: ys }, C.ink, 2.8); q.dot(st.t, cur(), C.b, 5.5);
+    };
+    function upd() {
+      [p1, p2].forEach((p) => p.render());
+      const P = PAIRS[st.k];
+      rd.innerHTML = '<p>' + T(P.tex) + '</p><p>At t = ' + fmt(st.t, 1) + ': area of the teal product = <b>' + fmt(cur(), 3) + '</b> = z(' + fmt(st.t, 1) + ').' + (st.k === 'A' ? ' The peak is 12e⁻¹ ≈ 4.42 at t = 1.' : '') + '</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Output time t', min: -4, max: 8, step: 0.1, value: 1, on: (v) => { st.t = v; upd(); } });
+    const bt = h('div', { class: 'btns' }); r.appendChild(bt);
+    const sb = button(bt, 'Swap the two signals', () => { st.swap = !st.swap; sb.textContent = st.swap ? 'Swapped: y ∗ x gives the same z(t)' : 'Swap the two signals'; upd(); });
+    upd();
+  };
+
+  /* ---------- 2.2 the Dirac delta as a limit ---------- */
+  W.delta = function (host) {
+    const st = { v: 40 };
+    const D = () => 2 * Math.pow(10, (-2 * st.v) / 100);
+    const [p1, p2] = plots(host, [{ h: 250, label: 'A rectangle of unit area', xname: 't', yname: '(1/Δ) rect(t/Δ)' }, { h: 250, label: 'The unit impulse', xname: 't', yname: 'δ(t)' }], 2);
+    const rd = readout(host);
+    p1.drawFn = (q) => {
+      const d = D(), top = Math.min(1 / d, 60) * 1.18;
+      q.view(-2, 2, -top * 0.06, top); q.grid({ sx: 1 });
+      q.area((t) => (Math.abs(t) <= d / 2 ? 1 / d : 0), C.aSoft); q.line((t) => (Math.abs(t) <= d / 2 ? 1 / d : 0), C.a, 2.4, { dens: 6 });
+      q.text(1.9, top * 0.8, 'area = 1', { color: C.a, align: 'right', weight: 600 });
+    };
+    p2.drawFn = (q) => {
+      q.view(-2, 2, -0.2, 1.5); q.grid({ sx: 1, sy: 0.5 });
+      q.arrow(0, 1, C.b, { label: '1', w: 3, head: 11 });
+      q.text(0, 1.25, 'strength = area', { color: C.mute, dx: 12, size: 12.5 });
+    };
+    function upd() {
+      [p1, p2].forEach((p) => p.render());
+      const d = D();
+      rd.innerHTML = '<p>Width Δ = <b>' + fmt(d, 3) + '</b>, height 1/Δ = <b>' + fmt(1 / d, 1) + '</b>, area = <b>1</b>. As Δ → 0 the pulse becomes infinitely tall and infinitely narrow, but its area stays 1.</p>';
+    }
+    slider(host, { label: 'Pulse width Δ', min: 0, max: 100, step: 1, value: 40, fmt: (v) => fmt(2 * Math.pow(10, (-2 * v) / 100), 3), on: (v) => { st.v = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- 2.2 sampling and sifting ---------- */
+  W.sift = function (host) {
+    const st = { l: 1, d: 0.6 };
+    const x = (t) => 1.5 + Math.sin(1.3 * t);
+    const [p1, p2] = plots(host, [{ h: 220, label: 'A signal and a narrow pulse at λ', xname: 't', yname: 'x(t)' }, { h: 200, label: 'x(t) times δ(t − λ)', xname: 't', yname: 'x(t) δ(t − λ)' }]);
+    const rd = readout(host);
+    p1.drawFn = (q) => {
+      q.view(-4, 4, -0.5, 3.2); q.grid({ sx: 1, sy: 1 });
+      q.rectFill(st.l - st.d / 2, st.l + st.d / 2, -0.5, 3.2, C.bSoft);
+      q.line(x, C.a, 2.4); q.segment(st.l, 0, st.l, x(st.l), C.b, 1.4, [4, 3]); q.dot(st.l, x(st.l), C.b, 5);
+      q.text(st.l, 0, 'λ', { color: C.b, dy: -6, dx: 6, weight: 600 });
+    };
+    p2.drawFn = (q) => {
+      q.view(-4, 4, -0.5, 3.2); q.grid({ sx: 1, sy: 1 });
+      q.arrow(st.l, x(st.l), C.b, { label: 'x(λ) = ' + fmt(x(st.l), 2), w: 3, head: 10 });
+    };
+    function upd() {
+      [p1, p2].forEach((p) => p.render());
+      let s = 0; const N = 400; for (let i = 0; i < N; i++) { const t = st.l - st.d / 2 + ((i + 0.5) * st.d) / N; s += x(t) * (1 / st.d) * (st.d / N); }
+      rd.innerHTML = '<p>' + T('\\text{Sampling: }x(t)\\,\\delta(t-\\lambda)=x(\\lambda)\\,\\delta(t-\\lambda)') + '</p><p>' + T('\\text{Sifting: }\\int_{-\\infty}^{\\infty}x(t)\\,\\delta(t-\\lambda)\\,dt=x(\\lambda)') + '</p><p>With a pulse of width ' + fmt(st.d, 2) + ' in place of δ, the integral is <b>' + fmt(s, 3) + '</b>. The exact value x(λ) is <b>' + fmt(x(st.l), 3) + '</b>. Narrow the pulse and they agree.</p><p class="k">Symmetry: δ(t) = δ(−t), so a pulse centred on λ looks the same flipped.</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Impulse position λ', min: -3, max: 3, step: 0.1, value: 1, on: (v) => { st.l = v; upd(); } });
+    slider(r, { label: 'Pulse width used in place of δ', min: 0.05, max: 2, step: 0.05, value: 0.6, on: (v) => { st.d = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- 2.2 replication and impulse algebra (Examples 2-5, 2-6) ---------- */
+  W.repl = function (host) {
+    const st = { mode: 'rep', k: 2, l: 1.5, A: 2, p: -3, B: 3, q: 1 };
+    const g = (t) => 1.5 * tri(t + 0.5);
+    const s0 = h('div'); host.appendChild(s0);
+    seg(s0, [{ v: 'rep', label: 'Convolve a signal with an impulse (Example 2-5)' }, { v: 'imp', label: 'Convolve two impulses (Example 2-6)' }], 'rep', (v) => { st.mode = v; upd(); });
+    const box = h('div', { class: 'plots' }); host.appendChild(box);
+    const P = [0, 1, 2].map((i) => new Plot(box, { h: 140, label: ['First signal', 'Second signal', 'Convolution'][i], xname: i === 2 ? 't' : undefined }));
+    const rd = readout(host);
+    const rowA = h('div', { class: 'row' }), rowB = h('div', { class: 'row' });
+    host.append(rowA, rowB);
+    slider(rowA, { label: 'Impulse strength k', min: 0.5, max: 3, step: 0.5, value: 2, on: (v) => { st.k = v; upd(); } });
+    slider(rowA, { label: 'Impulse position λ', min: -4, max: 4, step: 0.5, value: 1.5, on: (v) => { st.l = v; upd(); } });
+    slider(rowB, { label: 'First strength A', min: 1, max: 3, step: 0.5, value: 2, on: (v) => { st.A = v; upd(); } });
+    slider(rowB, { label: 'First position', min: -5, max: 5, step: 0.5, value: -3, on: (v) => { st.p = v; upd(); } });
+    slider(rowB, { label: 'Second strength B', min: 1, max: 3, step: 0.5, value: 3, on: (v) => { st.B = v; upd(); } });
+    slider(rowB, { label: 'Second position', min: -5, max: 5, step: 0.5, value: 1, on: (v) => { st.q = v; upd(); } });
+    P[0].drawFn = (q) => {
+      q.view(-8, 8, -0.6, 2.4); q.grid({ sx: 2, sy: 1 });
+      if (st.mode === 'rep') { q.area(g, C.aSoft); q.line(g, C.a, 2.4); } else q.arrow(st.p, st.A, C.a, { label: st.A + 'δ(t' + (st.p < 0 ? ' + ' + fmt(-st.p, 1) : st.p > 0 ? ' − ' + fmt(st.p, 1) : '') + ')' });
+    };
+    P[1].drawFn = (q) => {
+      q.view(-8, 8, -0.6, 4.4); q.grid({ sx: 2, sy: 1 });
+      if (st.mode === 'rep') q.arrow(st.l, st.k, C.c, { label: st.k + 'δ(t' + (st.l < 0 ? ' + ' + fmt(-st.l, 1) : st.l > 0 ? ' − ' + fmt(st.l, 1) : '') + ')' });
+      else q.arrow(st.q, st.B, C.c, { label: st.B + 'δ(t' + (st.q < 0 ? ' + ' + fmt(-st.q, 1) : st.q > 0 ? ' − ' + fmt(st.q, 1) : '') + ')' });
+    };
+    P[2].drawFn = (q) => {
+      if (st.mode === 'rep') { q.view(-8, 8, -0.6, 4.6); q.grid({ sx: 2, sy: 1 }); q.line((t) => st.k * g(t - st.l), C.b, 2.8); q.line(g, C.ghost, 1.4, { dash: [4, 4] }); }
+      else { q.view(-8, 8, -1, 10.5); q.grid({ sx: 2, sy: 2 }); q.arrow(st.p + st.q, st.A * st.B, C.b, { label: st.A * st.B + 'δ(t' + (st.p + st.q < 0 ? ' + ' + fmt(-(st.p + st.q), 1) : st.p + st.q > 0 ? ' − ' + fmt(st.p + st.q, 1) : '') + ')' }); }
+    };
+    function upd() {
+      rowA.hidden = st.mode !== 'rep'; rowB.hidden = st.mode === 'rep';
+      P.forEach((p) => p.render());
+      rd.innerHTML = st.mode === 'rep'
+        ? '<p>' + T('x(t)*k\\,\\delta(t-\\lambda)=k\\,x(t-\\lambda)') + '. Here x(t) = 1.5 tri(t + 0.5), k = ' + fmt(st.k, 1) + ', λ = ' + fmt(st.l, 1) + ': the result is a copy of x(t) moved to λ and scaled by k. At k = 2, λ = 1.5 it is <b>3 tri(t − 1)</b>.</p>'
+        : '<p>' + T('A\\delta(t-p)*B\\delta(t-q)=AB\\,\\delta(t-(p+q))') + '. Strengths multiply and positions add. With the defaults, 2δ(t + 3) ∗ 3δ(t − 1) = <b>6δ(t + 2)</b>.</p>';
+    }
+    upd();
+  };
+
+  /* ---------- 2.2.1 the comb ---------- */
+  W.comb = function (host) {
+    const st = { T: 1.5 };
+    const p = plots(host, [{ h: 230, label: 'A Dirac comb', xname: 't', yname: 'Σ δ(t − nT)' }])[0];
+    const rd = readout(host);
+    p.drawFn = (q) => {
+      q.view(-8, 8, -0.2, 1.7); q.grid({ sx: 2, sy: 1 });
+      for (let k = -Math.floor(8 / st.T); k <= Math.floor(8 / st.T); k++) q.arrow(k * st.T, 1, C.a, { head: 8 });
+      q.dim(0, st.T, 1.32, 'T = ' + fmt(st.T, 2), C.b);
+    };
+    function upd() { p.render(); rd.innerHTML = '<p>' + T('\\sum_{n=-\\infty}^{\\infty}\\delta(t-nT)=\\cdots+\\delta(t+T)+\\delta(t)+\\delta(t-T)+\\delta(t-2T)+\\cdots') + '</p><p class="k">One unit impulse every T seconds, running forever in both directions.</p>'; }
+    slider(host, { label: 'Spacing T', min: 0.5, max: 3, step: 0.1, value: 1.5, unit: ' s', on: (v) => { st.T = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- Example 2-7: periodic signal from a generating function ---------- */
+  W.pcomb = function (host) {
+    const st = { T: 4 };
+    const g = (t) => 3 * tri((t - 3) / 3);
+    const [p1, p2, p3] = plots(host, [{ h: 120, label: 'Generating function x(t)', yname: 'x(t)' }, { h: 100, label: 'Dirac comb', yname: 'comb' }, { h: 160, label: 'Periodic signal', xname: 't', yname: 'x_p(t)' }]);
+    const rd = readout(host);
+    const xp = (t) => { let s = 0; for (let k = -40; k <= 40; k++) s += g(t - k * st.T); return s; };
+    const V = [-10, 14];
+    p1.drawFn = (q) => { q.view(V[0], V[1], -0.5, 4); q.grid({ sx: 2, sy: 1 }); q.area(g, C.aSoft); q.line(g, C.a, 2.4); };
+    p2.drawFn = (q) => { q.view(V[0], V[1], -0.3, 1.6); q.grid({ sx: 2, sy: 1, ylab: false }); for (let k = -4; k * st.T <= V[1]; k++) if (k * st.T >= V[0]) q.arrow(k * st.T, 1, C.c, { head: 7 }); };
+    p3.drawFn = (q) => {
+      q.view(V[0], V[1], -0.5, 7); q.grid({ sx: 2, sy: 1 });
+      for (let k = -3; k <= 3; k++) q.line((t) => g(t - k * st.T), C.ghost, 1.2, { dash: [3, 3] });
+      q.line(xp, C.b, 2.8);
+    };
+    function upd() {
+      [p1, p2, p3].forEach((p) => p.render());
+      rd.innerHTML = '<p>' + T('x_p(t)=x(t)*\\sum_n\\delta(t-nT)=\\sum_n x(t-nT)') + '</p><p>Period <b>T = ' + fmt(st.T, 1) + '</b>. ' + (st.T < 6 ? 'The copies of x(t) are 6 wide, so they overlap and add where they meet.' : st.T === 6 ? 'The copies just touch.' : 'The copies are separated by gaps.') + '</p><p class="k">x(t) is the generating function. The spacing of the impulses sets the period.</p>';
+    }
+    slider(host, { label: 'Comb spacing T', min: 1, max: 9, step: 0.5, value: 4, unit: ' s', on: (v) => { st.T = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- Example 2-8: sampling by multiplying with a comb ---------- */
+  W.scomb = function (host) {
+    const st = { Ts: 0.25 };
+    const x = (t) => (t < -1.5 ? -4 : t < -0.25 ? 5 : t < 1.5 ? -6 : 3);
+    const [p1, p2, p3] = plots(host, [{ h: 130, label: 'Signal', yname: 'x(t)' }, { h: 90, label: 'Dirac comb', yname: 'comb' }, { h: 170, label: 'Sampled signal', xname: 't', yname: 'x_s(t)' }]);
+    const rd = readout(host);
+    const ks = () => { const a = []; for (let k = Math.ceil(-3.5 / st.Ts); k * st.Ts <= 3.5 + 1e-9; k++) a.push(k * st.Ts); return a; };
+    const V = [-3.6, 3.6];
+    p1.drawFn = (q) => { q.view(V[0], V[1], -7.5, 6.5); q.grid({ sx: 1, sy: 4 }); q.line(x, C.a, 2.4); };
+    p2.drawFn = (q) => { q.view(V[0], V[1], -0.3, 1.5); q.grid({ sx: 1, sy: 1, ylab: false }); ks().forEach((t) => q.arrow(t, 1, C.c, { head: 6, w: 1.6 })); };
+    p3.drawFn = (q) => { q.view(V[0], V[1], -7.5, 6.5); q.grid({ sx: 1, sy: 4 }); q.line(x, C.ghost, 1.2, { dash: [4, 4] }); ks().forEach((t) => q.arrow(t, x(t), C.b, { head: 6, w: 1.8 })); };
+    function upd() {
+      [p1, p2, p3].forEach((p) => p.render());
+      rd.innerHTML = '<p>' + T('x_s(t)=x(t)\\sum_n\\delta(t-nT_s)=\\sum_n x(nT_s)\\,\\delta(t-nT_s)') + '</p><p>Spacing <b>T<sub>s</sub> = ' + fmt(st.Ts, 2) + ' s</b>, so there are ' + fmt(1 / st.Ts, 1) + ' samples per second. Each impulse keeps only the value of x(t) at its own position (the sampling property).</p>';
+    }
+    slider(host, { label: 'Sampling interval Tₛ', min: 0.1, max: 1, step: 0.05, value: 0.25, unit: ' s', on: (v) => { st.Ts = v; upd(); } });
+    upd();
+  };
+})();
+
+/* lec3.js */
+/* Lecture 3: discrete-frequency spectrum and Fourier series. */
+(function () {
+  'use strict';
+  const { W, C, h, Plot, slider, seg, button, plots, readout, row, key, chip, T, fmt, n, lin, clamp, TAU, sinc, RM, anim, pi, wrap, gcd } = SS;
+  const split = SS.split, arcPts = SS.arcPts, plane = SS.plane;
+  const PAL = () => [C.a, C.b, C.c];
+
+  /* ---------- 3.1 a signal as a sum of sinusoids ---------- */
+  W.spec1 = function (host) {
+    const cs = [{ on: true, A: 2, f: 1, ph: 0 }, { on: true, A: 1, f: 3, ph: 1.0 }, { on: false, A: 0.8, f: 5, ph: -1.0 }];
+    const p0 = plots(host, [{ h: 200, label: 'The sum of the chosen sinusoids', xname: 't (s)', yname: 'x(t)' }])[0];
+    const [pm, pp] = plots(host, [{ h: 190, label: 'Magnitude spectrum', xname: 'f (Hz)', yname: 'magnitude' }, { h: 190, label: 'Phase spectrum', xname: 'f (Hz)', yname: 'phase (rad)' }], 2);
+    const rd = readout(host);
+    const on = () => cs.filter((c) => c.on);
+    p0.drawFn = (q) => {
+      q.view(0, 2, -4.2, 4.2); q.grid({ sx: 0.25, sy: 2 });
+      cs.forEach((c, i) => c.on && q.line((t) => c.A * Math.cos(TAU * c.f * t + c.ph), PAL()[i], 1.3, { dash: [4, 4] }));
+      q.line((t) => on().reduce((s, c) => s + c.A * Math.cos(TAU * c.f * t + c.ph), 0), C.ink, 2.6);
+    };
+    pm.drawFn = (q) => {
+      q.view(-7, 7, 0, 1.4); q.grid({ sx: 1, sy: 0.5 });
+      cs.forEach((c, i) => { if (!c.on) return; [-c.f, c.f].forEach((f) => { q.stem([f], [c.A / 2], PAL()[i], { w: 2.2 }); }); q.text(c.f, c.A / 2, fmt(c.A / 2, 2), { color: PAL()[i], align: 'center', dy: -9 }); });
+    };
+    pp.drawFn = (q) => {
+      q.view(-7, 7, -3.6, 3.6); q.grid({ sx: 1, yt: [[-Math.PI, '−π'], [0, '0'], [Math.PI, 'π']] });
+      cs.forEach((c, i) => { if (!c.on) return; const w = wrap(c.ph); q.stem([c.f], [w], PAL()[i], { w: 2.2 }); q.stem([-c.f], [-w], PAL()[i], { w: 2.2 }); });
+    };
+    function upd() {
+      [p0, pm, pp].forEach((p) => p.render());
+      rd.innerHTML = '<p>' + T('x(t)=\\sum_i A_i\\cos(2\\pi f_it+\\varphi_i)') + ': each component is one pair of lines in the spectrum, at +f and −f, with height A/2. The phase lines are +φ and −φ.</p>';
+    }
+    const wrapEl = h('div', { style: 'display:grid;gap:14px' }); host.appendChild(wrapEl);
+    cs.forEach((c, i) => {
+      const box = h('div', { style: 'display:grid;gap:6px' });
+      const lab = h('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14.5px;color:' + PAL()[i] + ';font-weight:500' }, h('input', { type: 'checkbox', id: 'spec1-on-' + i }), 'Component ' + (i + 1));
+      lab.querySelector('input').checked = c.on;
+      lab.querySelector('input').addEventListener('change', (e) => { c.on = e.target.checked; upd(); });
+      const r = h('div', { class: 'row' }); box.append(lab, r); wrapEl.appendChild(box);
+      slider(r, { label: 'Amplitude A', min: 0.2, max: 3, step: 0.1, value: c.A, on: (v) => { c.A = v; upd(); } });
+      slider(r, { label: 'Frequency f', min: 0.5, max: 6, step: 0.5, value: c.f, unit: ' Hz', on: (v) => { c.f = v; upd(); } });
+      slider(r, { label: 'Phase φ', min: -3.1, max: 3.1, step: 0.1, value: c.ph, unit: ' rad', on: (v) => { c.ph = v; upd(); } });
+    });
+    upd();
+  };
+
+  /* ---------- 3.1 why the frequency domain helps ---------- */
+  W.bands = function (host) {
+    const st = { fb: 6, fc: 1.5, w: 2 };
+    const A = [[1, 1], [1.5, 0.8], [2, 0.6]];
+    const Bt = () => [[st.fb, 1], [st.fb + 0.5, 0.8], [st.fb + 1, 0.6]];
+    const sig = (tones, t) => tones.reduce((s, [f, a]) => s + a * Math.sin(TAU * f * t), 0);
+    const inWin = (f) => Math.abs(f - st.fc) <= st.w / 2;
+    const p0 = plots(host, [{ h: 190, label: 'Both signals on one cable, and the filter output', xname: 't (s)', yname: 'x(t)' }])[0];
+    const p1 = plots(host, [{ h: 170, label: 'Spectrum with the filter band', xname: 'f (Hz)', yname: 'amplitude' }])[0];
+    key(host, [[C.ghost, 'signals A + B on the cable'], [C.a, 'filter output'], [C.b, 'wanted signal A', true]]);
+    const rd = readout(host);
+    p0.drawFn = (q) => {
+      const B = Bt(); q.view(0, 3, -4.2, 4.2); q.grid({ sx: 0.5, sy: 2 });
+      q.line((t) => sig(A, t) + sig(B, t), C.ghost, 1.4);
+      q.line((t) => sig(A.concat(B).filter(([f]) => inWin(f)), t), C.a, 2.4);
+      q.line((t) => sig(A, t), C.b, 1.6, { dash: [6, 4] });
+    };
+    p1.drawFn = (q) => {
+      q.view(0, 12, 0, 1.4); q.grid({ sx: 1, sy: 0.5 });
+      q.rectFill(st.fc - st.w / 2, st.fc + st.w / 2, 0, 1.4, C.cSoft);
+      q.stem(A.map((a) => a[0]), A.map((a) => a[1]), C.a, { w: 2.4 }); q.stem(Bt().map((a) => a[0]), Bt().map((a) => a[1]), C.b, { w: 2.4 });
+      q.text(1.5, 1.3, 'A', { color: C.a, align: 'center', weight: 600 }); q.text(st.fb + 0.5, 1.3, 'B', { color: C.b, align: 'center', weight: 600 });
+    };
+    function upd() {
+      [p0, p1].forEach((p) => p.render());
+      const B = Bt(); let e = 0; for (let i = 0; i < 600; i++) { const t = (i + 0.5) * 0.005; e += (sig(A.concat(B).filter(([f]) => inWin(f)), t) - sig(A, t)) ** 2; }
+      const rms = Math.sqrt(e / 600), leaks = B.some(([f]) => inWin(f)), misses = A.some(([f]) => !inWin(f));
+      rd.innerHTML = '<div class="chips">' + chip(rms < 0.01 ? 'Signal A recovered exactly' : leaks ? 'Band B leaks into the output' : 'Part of A is cut off', rms < 0.01 ? 'yes' : 'no') + '</div><p class="k">' + (B[0][0] - A[2][0] > 0.7 ? 'The two signals occupy non-overlapping frequency bands, so a filter can separate them. In time they look hopelessly mixed.' : 'The bands now overlap or touch. No filter can tell which tones belong to which signal.') + '</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Where signal B sits', min: 1.5, max: 9, step: 0.5, value: 6, unit: ' Hz', on: (v) => { st.fb = v; upd(); } });
+    slider(r, { label: 'Filter centre', min: 0.5, max: 11, step: 0.25, value: 1.5, unit: ' Hz', on: (v) => { st.fc = v; upd(); } });
+    slider(r, { label: 'Filter width', min: 0.5, max: 8, step: 0.25, value: 2, unit: ' Hz', on: (v) => { st.w = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- 3.2 spectrum of a complex exponential ---------- */
+  W.cexp = function (host) {
+    const st = { a: 1.5, f: 1.5, ph: 0.8 };
+    const p0 = plots(host, [{ h: 210, label: 'Real and imaginary parts', xname: 't (s)', yname: 'x(t)' }])[0];
+    key(host, [[C.a, 'real part: a cos(2π f₀ t + φ)'], [C.c, 'imaginary part: a sin(2π f₀ t + φ)']]);
+    const [pm, pp] = plots(host, [{ h: 170, label: 'Magnitude spectrum', xname: 'f (Hz)', yname: 'magnitude' }, { h: 170, label: 'Phase spectrum', xname: 'f (Hz)', yname: 'phase (rad)' }], 2);
+    const rd = readout(host);
+    const arg = (t) => TAU * st.f * t + st.ph;
+    p0.drawFn = (q) => { q.view(0, 2, -2.2, 2.2); q.grid({ sx: 0.25, sy: 1 }); q.line((t) => st.a * Math.cos(arg(t)), C.a, 2.4); q.line((t) => st.a * Math.sin(arg(t)), C.c, 2.4); };
+    pm.drawFn = (q) => { q.view(-5, 5, 0, 2.4); q.grid({ sx: 1, sy: 1 }); q.stem([st.f], [st.a], C.ink, { w: 2.6, r: 4 }); q.text(st.f, st.a, fmt(st.a, 2), { align: 'center', dy: -10 }); };
+    pp.drawFn = (q) => { q.view(-5, 5, -3.6, 3.6); q.grid({ sx: 1, yt: [[-Math.PI, '−π'], [0, '0'], [Math.PI, 'π']] }); const w = wrap(st.ph); q.stem([st.f], [w], C.ink, { w: 2.6, r: 4 }); q.text(st.f, w, pi(w), { align: 'center', dy: w >= 0 ? -10 : 18 }); };
+    function upd() {
+      [p0, pm, pp].forEach((p) => p.render());
+      rd.innerHTML = '<p>' + T('x(t)=a\\,e^{j\\varphi}\\,e^{j2\\pi f_0t}') + ': <b>one line only</b>, at f = ' + fmt(st.f, 2) + ' Hz. Its height is the magnitude a = ' + fmt(st.a, 2) + ' and the phase there is φ = ' + pi(wrap(st.ph)) + '.</p><p class="k">A negative f₀ is allowed: the complex exponential then turns the other way, and its line sits left of zero.</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Magnitude a', min: 0.5, max: 2, step: 0.1, value: 1.5, on: (v) => { st.a = v; upd(); } });
+    slider(r, { label: 'Frequency f₀', min: -4, max: 4, step: 0.25, value: 1.5, unit: ' Hz', on: (v) => { st.f = v; upd(); } });
+    slider(r, { label: 'Phase φ', min: -3.1, max: 3.1, step: 0.1, value: 0.8, unit: ' rad', on: (v) => { st.ph = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- 3.2 spectra of cosine and sine (Example 3-1) ---------- */
+  W.cossin = function (host) {
+    const st = { mode: 'sin', A: 2, f: 4, ph: 30 };
+    const s0 = h('div', { class: 'btns', style: 'align-items:center;gap:24px' }); host.appendChild(s0);
+    const sg = seg(s0, [{ v: 'cos', label: 'A cos(2πf₀t + φ)' }, { v: 'sin', label: 'A sin(2πf₀t + φ)' }], 'sin', (v) => { st.mode = v; upd(); });
+    const sA = { v: 0 }, sF = { v: 0 };
+    let slA, slF, slP;
+    button(s0, 'Load Example 3-1: 2 sin(8πt + π/6)', () => { st.mode = 'sin'; st.A = 2; st.f = 4; st.ph = 30; sg.set('sin', true); slA.set(2, true); slF.set(4, true); slP.set(30, true); upd(); });
+    const p0 = plots(host, [{ h: 190, label: 'The waveform', xname: 't (s)', yname: 'x(t)' }])[0];
+    const [pm, pp] = plots(host, [{ h: 180, label: 'Magnitude spectrum', xname: 'f (Hz)', yname: 'magnitude' }, { h: 180, label: 'Phase spectrum', xname: 'f (Hz)', yname: 'phase (rad)' }], 2);
+    const rd = readout(host);
+    const phr = () => (st.ph * Math.PI) / 180;
+    const x = (t) => st.A * (st.mode === 'cos' ? Math.cos(TAU * st.f * t + phr()) : Math.sin(TAU * st.f * t + phr()));
+    const ph1 = () => wrap(st.mode === 'cos' ? phr() : phr() - Math.PI / 2);
+    p0.drawFn = (q) => { q.view(-0.5, 1, -3.4, 3.4); q.grid({ sx: 0.25, sy: 1 }); q.line(x, C.a, 2.4); };
+    pm.drawFn = (q) => { q.view(-8, 8, 0, 2); q.grid({ sx: 2, sy: 0.5 }); q.stem([-st.f, st.f], [st.A / 2, st.A / 2], C.ink, { w: 2.6, r: 4 }); q.text(st.f, st.A / 2, fmt(st.A / 2, 2), { align: 'center', dy: -10 }); q.text(-st.f, st.A / 2, fmt(st.A / 2, 2), { align: 'center', dy: -10 }); };
+    pp.drawFn = (q) => {
+      q.view(-8, 8, -3.6, 3.6); q.grid({ sx: 2, yt: [[-Math.PI, '−π'], [0, '0'], [Math.PI, 'π']] });
+      const w = ph1(), v = wrap(-w); q.stem([st.f, -st.f], [w, v], C.ink, { w: 2.6, r: 4 });
+      q.text(st.f, w, pi(w), { align: 'center', dy: w >= 0 ? -10 : 18 }); q.text(-st.f, v, pi(v), { align: 'center', dy: v >= 0 ? -10 : 18 });
+    };
+    function upd() {
+      [p0, pm, pp].forEach((p) => p.render());
+      const w = ph1();
+      const f = st.mode === 'cos'
+        ? 'A\\cos(2\\pi f_0t+\\varphi)=\\tfrac A2e^{j\\varphi}e^{j2\\pi f_0t}+\\tfrac A2e^{-j\\varphi}e^{-j2\\pi f_0t}'
+        : 'A\\sin(2\\pi f_0t+\\varphi)=\\tfrac A2e^{j(\\varphi-\\pi/2)}e^{j2\\pi f_0t}+\\tfrac A2e^{-j(\\varphi-\\pi/2)}e^{-j2\\pi f_0t}';
+      rd.innerHTML = '<p>' + T(f) + '</p><p>Magnitude ' + fmt(st.A / 2, 2) + ' at ±' + fmt(st.f, 2) + ' Hz. Phase <b>' + pi(w) + '</b> at +' + fmt(st.f, 2) + ' Hz and <b>' + pi(wrap(-w)) + '</b> at −' + fmt(st.f, 2) + ' Hz (conjugate symmetry).</p><p class="k">' + (st.mode === 'sin' ? 'A sine is a cosine delayed by a quarter cycle, so its phase is φ − π/2.' : 'A real signal always has a magnitude spectrum that is even and a phase spectrum that is odd.') + '</p>';
+    }
+    const r = row(host);
+    slA = slider(r, { label: 'Amplitude A', min: 0.5, max: 3, step: 0.5, value: 2, on: (v) => { st.A = v; upd(); } });
+    slF = slider(r, { label: 'Frequency f₀', min: 0.5, max: 6, step: 0.5, value: 4, unit: ' Hz', on: (v) => { st.f = v; upd(); } });
+    slP = slider(r, { label: 'Phase φ', min: -180, max: 180, step: 15, value: 30, unit: '°', fmt: (v) => fmt(v, 0), on: (v) => { st.ph = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- 3.2.1 negative frequency and phasors ---------- */
+  W.negfreq = function (host) {
+    const st = { mode: 'pair', f: 0.5, th: 40, t: 0.3, play: !RM };
+    const s0 = h('div'); host.appendChild(s0);
+    seg(s0, [{ v: 'pos', label: 'Positive frequency (turns counter-clockwise)' }, { v: 'neg', label: 'Negative frequency (turns clockwise)' }, { v: 'pair', label: 'Both: a real cosine' }], 'pair', (v) => { st.mode = v; upd(); });
+    const [L, R] = split(host);
+    const p = new Plot(L, { aspect: 1, pad: [10, 10, 10, 10], label: 'Phasors in the complex plane' });
+    const [pr, pm] = plots(R, [{ h: 120, label: 'Projection on the real axis', xname: 't (s)', yname: 'Re' }, { h: 120, label: 'Projection on the imaginary axis', xname: 't (s)', yname: 'Im' }]);
+    const sl = slider(R, { label: 'Time t', min: 0, max: 2, step: 0.01, value: 0.3, unit: ' s', on: (v) => { st.t = v; upd(); } });
+    const bt = h('div', { class: 'btns' }); R.appendChild(bt);
+    const pb = button(bt, st.play ? 'Pause' : 'Play', () => { st.play = !st.play; pb.textContent = st.play ? 'Pause' : 'Play'; st.play ? an.start() : an.stop(); });
+    const rd = readout(host);
+    const psi = (t) => TAU * st.f * t + (st.th * Math.PI) / 180;
+    const re = (t) => Math.cos(psi(t));
+    const im = (t) => (st.mode === 'pos' ? Math.sin(psi(t)) : st.mode === 'neg' ? -Math.sin(psi(t)) : 0);
+    p.drawFn = (q) => {
+      plane(q, 1.3, 0.5); q.path(arcPts(1, 0, TAU), C.line2, 1.2);
+      const a = psi(st.t);
+      if (st.mode === 'pair') {
+        q.segment(0, 0, 0.5 * Math.cos(a), 0.5 * Math.sin(a), C.a, 2.4); q.segment(0, 0, 0.5 * Math.cos(a), -0.5 * Math.sin(a), C.b, 2.4);
+        q.segment(0.5 * Math.cos(a), 0.5 * Math.sin(a), Math.cos(a), 0, C.faint, 1.2, [3, 3]); q.segment(0.5 * Math.cos(a), -0.5 * Math.sin(a), Math.cos(a), 0, C.faint, 1.2, [3, 3]);
+        q.dot(0.5 * Math.cos(a), 0.5 * Math.sin(a), C.a, 4.5); q.dot(0.5 * Math.cos(a), -0.5 * Math.sin(a), C.b, 4.5); q.dot(Math.cos(a), 0, C.ink, 6);
+      } else {
+        const y = (st.mode === 'pos' ? 1 : -1) * Math.sin(a), x = Math.cos(a), col = st.mode === 'pos' ? C.a : C.b;
+        q.segment(x, 0, x, y, C.faint, 1.2, [3, 3]); q.segment(0, y, x, y, C.faint, 1.2, [3, 3]);
+        q.segment(0, 0, x, y, col, 2.6); q.dot(x, y, col, 6); q.dot(x, 0, C.ink, 4); q.dot(0, y, C.c, 4);
+      }
+    };
+    pr.drawFn = (q) => { q.view(0, 2, -1.4, 1.4); q.grid({ sx: 0.5, sy: 1 }); q.line(re, C.ink, 2.2); q.vline(st.t, C.faint, [3, 3]); q.dot(st.t, re(st.t), C.b); };
+    pm.drawFn = (q) => { q.view(0, 2, -1.4, 1.4); q.grid({ sx: 0.5, sy: 1 }); q.line(im, C.c, 2.2); q.vline(st.t, C.faint, [3, 3]); q.dot(st.t, im(st.t), C.b); };
+    const an = anim((dt) => { st.t = (st.t + dt * 0.4) % 2; sl.set(st.t, true); upd(); });
+    function upd() {
+      [p, pr, pm].forEach((q) => q.render());
+      const t = { pos: 'e^{j(2\\pi f_0t+\\theta)}\\ \\Rightarrow\\ \\text{real part }\\cos(\\cdot),\\ \\text{imaginary part }\\sin(\\cdot)', neg: 'e^{-j(2\\pi f_0t+\\theta)}\\ \\Rightarrow\\ \\text{real part }\\cos(\\cdot),\\ \\text{imaginary part }-\\sin(\\cdot)', pair: '\\tfrac12e^{j(\\cdot)}+\\tfrac12e^{-j(\\cdot)}=\\cos(2\\pi f_0t+\\theta)' }[st.mode];
+      rd.innerHTML = '<p>' + T(t) + '</p><p class="k">' + (st.mode === 'pair' ? 'The two half-length phasors are mirror images. Their imaginary parts cancel at every instant, so the sum slides along the real axis: a real cosine needs both a positive and a negative frequency.' : 'The sign of the frequency is only the direction of rotation. Both directions give the same real projection, but opposite imaginary projections.') + '</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Frequency f₀', min: 0.25, max: 2, step: 0.25, value: 0.5, unit: ' Hz', on: (v) => { st.f = v; upd(); } });
+    slider(r, { label: 'Starting angle θ', min: -180, max: 180, step: 10, value: 40, unit: '°', fmt: (v) => fmt(v, 0), on: (v) => { st.th = v; upd(); } });
+    upd();
+    return { onShow() { if (st.play) an.start(); }, onHide() { an.stop(); } };
+  };
+
+  /* ---------- Fourier series: shared one-period signals and numeric coefficients ---------- */
+  const SER = {
+    square: { label: 'Square wave', g: (u) => (u < 0 ? -1 : 1), jump: true },
+    tri: { label: 'Triangle wave', g: (u) => 1 - 4 * Math.abs(u), jump: false },
+    saw: { label: 'Sawtooth wave', g: (u) => 2 * u, jump: true },
+    pulse: { label: 'Pulse train, 25% duty', g: (u) => (Math.abs(u) < 0.125 ? 1 : 0), jump: true },
+  };
+  const KM = 60, cache = {};
+  const coef = (k) => {
+    if (cache[k]) return cache[k];
+    const N = 4096, g = SER[k].g, re = new Float64Array(KM + 1), im = new Float64Array(KM + 1);
+    for (let i = 0; i < N; i++) {
+      const u = (i + 0.5) / N - 0.5, v = g(u);
+      for (let m = 0; m <= KM; m++) { re[m] += v * Math.cos(TAU * m * u); im[m] -= v * Math.sin(TAU * m * u); }
+    }
+    for (let m = 0; m <= KM; m++) { re[m] /= N; im[m] /= N; if (Math.abs(re[m]) < 1e-9) re[m] = 0; if (Math.abs(im[m]) < 1e-9) im[m] = 0; }
+    return (cache[k] = { re, im });
+  };
+  const per = (k, t) => SER[k].g(t - Math.round(t) === 0.5 ? -0.5 : t - Math.round(t));
+  const partial = (k, K, t) => { const c = coef(k); let s = c.re[0]; for (let m = 1; m <= K; m++) s += 2 * (c.re[m] * Math.cos(TAU * m * t) - c.im[m] * Math.sin(TAU * m * t)); return s; };
+  const segSer = (host, cb) => seg(host, Object.keys(SER).map((k) => ({ v: k, label: SER[k].label })), 'square', cb);
+
+  /* ---------- 3.3.1 synthesis ---------- */
+  W.fseries = function (host) {
+    const st = { sig: 'square', K: 3, play: false };
+    const s0 = h('div'); host.appendChild(s0); segSer(s0, (v) => { st.sig = v; upd(); });
+    const p0 = plots(host, [{ h: 230, label: 'Partial Fourier sum against the true signal', xname: 't (in periods)', yname: 'x(t)' }])[0];
+    key(host, [[C.ghost, 'periodic signal'], [C.b, 'sum of harmonics up to K']]);
+    const pm = plots(host, [{ h: 170, label: 'Magnitude of the Fourier coefficients', xname: 'k  (harmonic number)', yname: '|c_k|' }])[0];
+    const rd = readout(host);
+    p0.drawFn = (q) => { q.view(-1, 1, -1.5, 1.5); q.grid({ sx: 0.25, sy: 0.5 }); q.line((t) => per(st.sig, t), C.ghost, 2.2, { dens: 4 }); q.line((t) => partial(st.sig, st.K, t), C.b, 2.4, { dens: 2 }); };
+    pm.drawFn = (q) => {
+      const c = coef(st.sig), mx = Math.max(0.05, ...Array.from(c.re).map((v, i) => Math.hypot(v, c.im[i])).slice(0, 21));
+      q.view(-20.5, 20.5, 0, mx * 1.2); q.grid({ sx: 5, ny: 3 });
+      for (let k = -20; k <= 20; k++) { const m = Math.abs(k), v = Math.hypot(c.re[m], c.im[m]); q.stem([k], [v], m <= st.K ? C.a : C.ghost, { w: 2, r: 2.6 }); }
+    };
+    function upd() {
+      [p0, pm].forEach((p) => p.render());
+      let pk = -9, tp = -9; for (let t = -0.5; t <= 0.5; t += 0.002) { pk = Math.max(pk, partial(st.sig, st.K, t)); tp = Math.max(tp, per(st.sig, t)); }
+      rd.innerHTML = '<p>' + T('x_p(t)=\\sum_{k=-\\infty}^{\\infty}c_k\\,e^{j2\\pi kt/T_p},\\qquad f_k=k f_p,\\quad f_p=\\tfrac1{T_p}') + '</p><p>Using harmonics −' + st.K + ' to ' + st.K + ' (here T<sub>p</sub> = 1 s, so harmonic k is at k Hz). Highest value of the sum: <b>' + fmt(pk, 3) + '</b>, against a true peak of ' + fmt(tp, 2) + '.' + (SER[st.sig].jump ? ' Near a jump the sum overshoots by about 9% of the jump however many harmonics you add (the Gibbs effect).' : ' This signal has no jumps, so the sum settles quickly.') + '</p>';
+    }
+    const an = anim((dt) => { st.K = Math.min(40, st.K + dt * 5); sl.set(Math.floor(st.K), true); upd(); if (st.K >= 40) { st.play = false; an.stop(); pb.textContent = 'Play'; } });
+    const r = row(host);
+    const sl = slider(r, { label: 'Harmonics included K', min: 0, max: 40, step: 1, value: 3, fmt: (v) => fmt(v, 0), on: (v) => { st.K = v; upd(); } });
+    const bt = h('div', { class: 'btns' }); r.appendChild(bt);
+    const pb = button(bt, 'Play', () => { st.play = !st.play; pb.textContent = st.play ? 'Pause' : 'Play'; if (st.play) { if (st.K >= 40) st.K = 0; an.start(); } else an.stop(); });
+    upd();
+    return { onHide() { an.stop(); st.play = false; pb.textContent = 'Play'; } };
+  };
+
+  /* ---------- 3.3.1 analysis: how a coefficient is found ---------- */
+  W.analysis = function (host) {
+    const st = { mode: 'x', sig: 'square', k: 1, m: 2, kk: 1 };
+    const s0 = h('div', { class: 'btns', style: 'gap:28px;align-items:end' }); host.appendChild(s0);
+    const sgM = seg(s0, [{ v: 'x', label: 'Find c_k of a signal' }, { v: 'orth', label: 'Why other terms vanish' }], 'x', (v) => { st.mode = v; upd(); });
+    const s1 = h('div'); host.appendChild(s1); const sgS = segSer(s1, (v) => { st.sig = v; upd(); });
+    const [p1, p2] = plots(host, [{ h: 150, label: 'First curve', xname: 't (in periods)' }, { h: 200, label: 'Product to be averaged', xname: 't (in periods)' }]);
+    const rd = readout(host);
+    const r = row(host);
+    const skK = slider(r, { label: 'Harmonic number k', min: -8, max: 8, step: 1, value: 1, fmt: (v) => fmt(v, 0), on: (v) => { st.k = v; upd(); } });
+    const skM = slider(r, { label: 'Term number m', min: 0, max: 6, step: 1, value: 2, fmt: (v) => fmt(v, 0), on: (v) => { st.m = v; upd(); } });
+    const skN = slider(r, { label: 'Analysing frequency k', min: 0, max: 6, step: 1, value: 1, fmt: (v) => fmt(v, 0), on: (v) => { st.kk = v; upd(); } });
+    const D = () => (st.mode === 'x' ? { re: (t) => per(st.sig, t) * Math.cos(TAU * st.k * t), im: (t) => -per(st.sig, t) * Math.sin(TAU * st.k * t) } : { re: (t) => Math.cos(TAU * (st.m - st.kk) * t), im: (t) => Math.sin(TAU * (st.m - st.kk) * t) });
+    const mean = (f) => { let s = 0; const N = 2000; for (let i = 0; i < N; i++) s += f((i + 0.5) / N - 0.5); return s / N; };
+    p1.drawFn = (q) => {
+      q.view(-0.5, 0.5, -1.5, 1.5); q.grid({ sx: 0.25, sy: 0.5 });
+      if (st.mode === 'x') { q.line((t) => per(st.sig, t), C.a, 2.4); }
+      else { q.line((t) => Math.cos(TAU * st.m * t), C.a, 2.2); q.line((t) => Math.cos(TAU * st.kk * t), C.b, 2.2, { dash: [6, 4] }); }
+    };
+    p2.drawFn = (q) => {
+      const d = D(); q.view(-0.5, 0.5, -1.6, 1.6); q.grid({ sx: 0.25, sy: 0.5 });
+      q.area(d.re, C.aSoft); q.line(d.re, C.a, 2.2); q.line(d.im, C.c, 2.2);
+      const m = mean(d.re), mi = mean(d.im); q.hline(m, C.ink, [6, 4], 1.6); q.text(0.5, m, 'mean of the real part', { align: 'right', color: C.ink, dy: -7 });
+    };
+    function upd() {
+      sgS.el.hidden = st.mode !== 'x'; skK.el.hidden = st.mode !== 'x'; skM.el.hidden = skN.el.hidden = st.mode === 'x';
+      p1.cv.setAttribute('aria-label', st.mode === 'x' ? 'The signal x(t) over one period' : 'The two cosines cos(2πmt) and cos(2πkt)');
+      [p1, p2].forEach((p) => p.render());
+      const d = D(), mr = mean(d.re), mi = mean(d.im);
+      if (st.mode === 'x') {
+        rd.innerHTML = '<p>' + T('c_k=\\frac1{T_p}\\int_{T_p}x_p(t)\\,e^{-j2\\pi kt/T_p}\\,dt') + '</p><p>Multiply x(t) by e<sup>−j2πkt</sup> and average over one period. Blue is the real part, teal the imaginary part, and the dashed line is the average of the real part. For k = ' + st.k + ': <b>c<sub>k</sub> = ' + fmt(mr, 3) + (mi < 0 ? ' − j' : ' + j') + fmt(Math.abs(mi), 3) + '</b>.</p>';
+      } else {
+        rd.innerHTML = '<p>' + T('\\frac1{T_p}\\int_{T_p}e^{j2\\pi(m-k)t/T_p}\\,dt=\\begin{cases}1,&m=k\\\\0,&m\\ne k\\end{cases}') + '</p><p>m − k = ' + (st.m - st.kk) + ': the product makes <b>' + Math.abs(st.m - st.kk) + '</b> whole turn' + (Math.abs(st.m - st.kk) === 1 ? '' : 's') + ' in one period, so the area above and below zero cancels. Average = <b>' + fmt(mr, 3) + '</b>. Only the term with m = k survives, which is why the formula picks out c<sub>k</sub> alone.</p>';
+      }
+    }
+    upd();
+  };
+
+  /* ---------- 3.3.2 trigonometric form ---------- */
+  W.trig = function (host) {
+    const st = { sig: 'square' };
+    const s0 = h('div'); host.appendChild(s0); segSer(s0, (v) => { st.sig = v; upd(); });
+    const p = plots(host, [{ h: 200, label: 'Both series agree', xname: 't (in periods)', yname: 'x(t)' }])[0];
+    key(host, [[C.a, 'complex exponential form, K = 5'], [C.b, 'trigonometric form, K = 5', true]]);
+    const rd = readout(host);
+    const tsum = (t) => { const c = coef(st.sig); let s = c.re[0]; for (let m = 1; m <= 5; m++) { const a = c.re[m], b = -c.im[m]; s += 2 * a * Math.cos(TAU * m * t) + 2 * b * Math.sin(TAU * m * t); } return s; };
+    p.drawFn = (q) => { q.view(-1, 1, -1.5, 1.5); q.grid({ sx: 0.25, sy: 0.5 }); q.line((t) => partial(st.sig, 5, t), C.a, 3.2, { dens: 2 }); q.line(tsum, C.b, 1.6, { dens: 2, dash: [5, 4] }); };
+    function upd() {
+      p.render();
+      const c = coef(st.sig); let rows = '', err = 0;
+      for (let t = -0.5; t <= 0.5; t += 0.01) err = Math.max(err, Math.abs(partial(st.sig, 5, t) - tsum(t)));
+      for (let k = 0; k <= 5; k++) {
+        const a = c.re[k], b = -c.im[k], cm = c.im[k];
+        rows += '<tr><td>' + k + '</td><td>' + fmt(c.re[k], 3) + (cm < 0 ? ' − j' : ' + j') + fmt(Math.abs(cm), 3) + '</td><td>' + (k ? fmt(c.re[k], 3) + (-cm < 0 ? ' + j' : ' − j') + fmt(Math.abs(cm), 3) : '–') + '</td><td>' + fmt(a, 3) + '</td><td>' + fmt(k ? b : 0, 3) + '</td></tr>';
+      }
+      rd.innerHTML = '<div class="scroll-x"><table class="tbl"><tr><th>k</th><th>c<sub>k</sub></th><th>c<sub>−k</sub></th><th>a<sub>k</sub></th><th>b<sub>k</sub></th></tr>' + rows + '</table></div><p>The two forms differ by at most <b>' + (err < 1e-9 ? '0' : err.toExponential(1)) + '</b>. Even signals (triangle) have all b<sub>k</sub> = 0, so they use only cosines. Odd signals (square, sawtooth) have all a<sub>k</sub> = 0 for k ≥ 1, so they use only sines.</p>';
+    }
+    upd();
+  };
+
+  /* ---------- Example 3-2: pulse train spectrum ---------- */
+  W.square = function (host) {
+    const st = { A: 2, Tp: 2, tau: 1, K: 7 };
+    const ck = (k) => (st.A * st.tau / st.Tp) * sinc((k * st.tau) / st.Tp);
+    const p0 = plots(host, [{ h: 210, label: 'Pulse train and its partial Fourier sum', xname: 't (s)', yname: 'x_p(t)' }])[0];
+    key(host, [[C.ghost, 'pulse train'], [C.b, 'harmonics up to K']]);
+    const [pm, pp] = plots(host, [{ h: 190, label: 'Magnitude spectrum', xname: 'k  (f = k/Tₚ Hz)', yname: '|c_k|' }, { h: 190, label: 'Phase spectrum', xname: 'k', yname: '∠c_k' }], 2);
+    const rd = readout(host);
+    const xp = (t) => { const u = t - st.Tp * Math.round(t / st.Tp); return Math.abs(u) <= st.tau / 2 + 1e-12 ? st.A : 0; };
+    const xK = (t) => { let s = ck(0); for (let k = 1; k <= st.K; k++) s += 2 * ck(k) * Math.cos((TAU * k * t) / st.Tp); return s; };
+    p0.drawFn = (q) => { const V = st.Tp * 1.5; q.view(-V, V, -st.A * 0.45, st.A * 1.5); q.grid({ sy: Math.max(0.5, st.A / 2) }); q.line(xp, C.ghost, 2.2, { dens: 4 }); q.line(xK, C.b, 2.4, { dens: 2 }); };
+    pm.drawFn = (q) => {
+      q.view(-15.5, 15.5, 0, st.A * Math.min(1, st.tau / st.Tp) * 1.2 + 0.01); q.grid({ sx: 5, ny: 3 });
+      q.line((k) => (st.A * st.tau / st.Tp) * Math.abs(sinc((k * st.tau) / st.Tp)), C.ghost, 1.4, { dash: [4, 4] });
+      for (let k = -15; k <= 15; k++) q.stem([k], [Math.abs(ck(k))], Math.abs(k) <= st.K ? C.a : C.ghost, { w: 2, r: 2.6 });
+    };
+    pp.drawFn = (q) => {
+      q.view(-15.5, 15.5, -3.8, 3.8); q.grid({ sx: 5, yt: [[-Math.PI, '−π'], [0, '0'], [Math.PI, 'π']] });
+      for (let k = -15; k <= 15; k++) { const c = ck(k), v = Math.abs(c) < 1e-9 ? 0 : c < 0 ? (k > 0 ? Math.PI : -Math.PI) : 0; q.stem([k], [v], Math.abs(c) < 1e-9 ? C.ghost : Math.abs(k) <= st.K ? C.a : C.ghost, { w: 2, r: 2.6 }); }
+    };
+    function upd() {
+      [p0, pm, pp].forEach((p) => p.render());
+      const r = st.Tp / st.tau, evenGone = Math.abs(r - 2) < 1e-9;
+      rd.innerHTML = '<p>' + T('c_k=A\\frac{\\tau}{T_p}\\operatorname{sinc}\\!\\left(\\frac{k\\tau}{T_p}\\right),\\qquad c_0=A\\frac{\\tau}{T_p}=' + n(ck(0), 2)) + '</p><p>Fundamental <b>f<sub>p</sub> = ' + fmt(1 / st.Tp, 3) + ' Hz</b>. The spectrum is zero at every k that is a multiple of T<sub>p</sub>/τ = ' + fmt(r, 2) + '. ' + (evenGone ? '<b>The period is twice the pulse width, so all even harmonics vanish</b> (c₂ = c₄ = … = 0). ' : '') + 'Because c<sub>k</sub> is real, the phase is only 0 or ±π, where the sinc is negative.</p>';
+    }
+    const r = row(host);
+    slider(r, { label: 'Height A', min: 1, max: 4, step: 0.5, value: 2, on: (v) => { st.A = v; upd(); } });
+    slider(r, { label: 'Period Tₚ', min: 1.5, max: 8, step: 0.5, value: 2, unit: ' s', on: (v) => { st.Tp = v; if (st.tau > v) { st.tau = v; } upd(); } });
+    slider(r, { label: 'Pulse width τ', min: 0.25, max: 4, step: 0.25, value: 1, unit: ' s', on: (v) => { st.tau = Math.min(v, st.Tp); upd(); } });
+    slider(r, { label: 'Harmonics included K', min: 0, max: 15, step: 1, value: 7, fmt: (v) => fmt(v, 0), on: (v) => { st.K = v; upd(); } });
+    upd();
+  };
+
+  /* ---------- Example 3-3: from a sum of sinusoids ---------- */
+  W.ex33 = function (host) {
+    const st = { f1: 6, f2: 4, irr: false };
+    const p0 = plots(host, [{ h: 210, label: 'The signal x(t) with its period marked', xname: 't (s)', yname: 'x(t)' }])[0];
+    const [pm, pp] = plots(host, [{ h: 170, label: 'Magnitude spectrum', xname: 'f (Hz)', yname: '|c_k|' }, { h: 170, label: 'Phase spectrum', xname: 'f (Hz)', yname: '∠c_k' }], 2);
+    const rd = readout(host);
+    const f2e = () => (st.irr ? st.f2 * Math.SQRT2 : st.f2);
+    const x = (t) => 1 + 4 * Math.cos(TAU * st.f1 * t + Math.PI / 4) - 6 * Math.sin(TAU * f2e() * t);
+    const lines = () => {
+      const m = new Map(), add = (f, re, im) => { const k = fmt(f, 6); const o = m.get(k) || { f, re: 0, im: 0 }; o.re += re; o.im += im; m.set(k, o); };
+      add(0, 1, 0);
+      add(st.f1, 2 * Math.cos(Math.PI / 4), 2 * Math.sin(Math.PI / 4)); add(-st.f1, 2 * Math.cos(Math.PI / 4), -2 * Math.sin(Math.PI / 4));
+      add(f2e(), 0, 3); add(-f2e(), 0, -3);
+      return [...m.values()].map((o) => ({ f: o.f, mag: Math.hypot(o.re, o.im), ph: Math.hypot(o.re, o.im) < 1e-9 ? 0 : Math.atan2(o.im, o.re) })).sort((a, b) => a.f - b.f);
+    };
+    const fp = () => gcd(st.f1, st.f2);
+    p0.drawFn = (q) => {
+      q.view(0, 1.5, -11.5, 11.5); q.grid({ sx: 0.25, sy: 5 });
+      if (!st.irr) for (let k = 1; k * (1 / fp()) <= 1.5 + 1e-9; k++) q.vline(k / fp(), C.c, [4, 4], 1.4);
+      q.line(x, C.a, 2.4, { dens: 3 });
+      if (!st.irr) q.dim(0, 1 / fp(), 9.8, 'T = ' + fmt(1 / fp(), 3) + ' s', C.c);
+    };
+    pm.drawFn = (q) => { const L = lines(), V = Math.max(st.f1, f2e()) + 2; q.view(-V, V, 0, 3.6); q.grid({ sx: Math.max(1, Math.round(V / 5)), sy: 1 }); L.forEach((l) => { q.stem([l.f], [l.mag], C.ink, { w: 2.4, r: 3.6 }); q.text(l.f, l.mag, fmt(l.mag, 1), { align: 'center', dy: -9 }); }); };
+    pp.drawFn = (q) => { const L = lines(), V = Math.max(st.f1, f2e()) + 2; q.view(-V, V, -3.6, 3.6); q.grid({ sx: Math.max(1, Math.round(V / 5)), yt: [[-Math.PI, '−π'], [0, '0'], [Math.PI, 'π']] }); L.forEach((l) => { if (l.mag > 1e-9) { q.stem([l.f], [l.ph], C.ink, { w: 2.4, r: 3.6 }); q.text(l.f, l.ph, pi(l.ph), { align: 'center', dy: l.ph >= 0 ? -9 : 18 }); } }); };
+    function upd() {
+      [p0, pm, pp].forEach((p) => p.render());
+      const L = lines(); let tbl = '';
+      if (!st.irr) { const F = fp(); L.forEach((l) => { tbl += '<tr><td>' + fmt(l.f / F, 0) + '</td><td>' + fmt(l.f, 0) + ' Hz</td><td>' + fmt(l.mag, 2) + '</td><td>' + pi(l.ph) + '</td></tr>'; }); }
+      rd.innerHTML = '<p>' + T('x(t)=1+4\\cos(2\\pi f_1t+\\tfrac\\pi4)+3j\\,e^{j2\\pi f_2t}-3j\\,e^{-j2\\pi f_2t}') + '</p>' +
+        '<p><b>Real:</b> the pair 3j e<sup>jθ</sup> and −3j e<sup>−jθ</sup> are complex conjugates, so they sum to the real signal ' + T('-6\\sin(2\\pi f_2t)') + '. ' +
+        '<b>Periodic?</b> ' + (st.irr ? chip('No', 'no') + ' The frequencies ' + st.f1 + ' Hz and ' + fmt(f2e(), 3) + ' Hz have an irrational ratio, so they never line up again.' : chip('Yes', 'yes') + ' The frequencies are {' + st.f1 + ', ' + st.f2 + '} Hz. Their highest common factor is <b>f<sub>p</sub> = ' + fp() + ' Hz</b>, so <b>T<sub>p</sub> = ' + fmt(1 / fp(), 3) + ' s</b>.') + '</p>' +
+        (st.irr ? '<p class="k">Without a period there are no harmonics k·f<sub>p</sub>, but the spectrum is still made of lines at the component frequencies.</p>' : '<div class="scroll-x"><table class="tbl"><tr><th>k</th><th>frequency kf<sub>p</sub></th><th>|c<sub>k</sub>|</th><th>∠c<sub>k</sub></th></tr>' + tbl + '</table></div><p class="k">Compare the sinusoids with the expansion x(t) = Σ c<sub>k</sub> e<sup>j2πkf<sub>p</sub>t</sup> term by term: no integral needed. The slide example uses f₁ = 6 Hz, f₂ = 4 Hz.</p>');
+    }
+    const r = row(host);
+    slider(r, { label: 'Cosine frequency f₁', min: 1, max: 10, step: 1, value: 6, unit: ' Hz', fmt: (v) => fmt(v, 0), on: (v) => { st.f1 = v; upd(); } });
+    slider(r, { label: 'Complex pair frequency f₂', min: 1, max: 10, step: 1, value: 4, unit: ' Hz', fmt: (v) => fmt(v, 0), on: (v) => { st.f2 = v; upd(); } });
+    const lab = h('label', { style: 'display:flex;gap:8px;align-items:center;font-size:14.5px;color:var(--mute)' }, h('input', { type: 'checkbox', id: 'ex33-irr' }), 'Multiply f₂ by √2');
+    lab.querySelector('input').addEventListener('change', (e) => { st.irr = e.target.checked; upd(); });
+    r.appendChild(lab);
+    upd();
+  };
+})();
+
+/* app.js */
+/* Step navigation: one concept per screen, hash routed. */
+(function () {
+  'use strict';
+  const SS = window.SS;
+  document.addEventListener('DOMContentLoaded', () => {
+    SS.readColors();
+    if (window.renderMathInElement) {
+      try {
+        renderMathInElement(document.querySelector('main'), {
+          delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+          throwOnError: false,
+        });
+      } catch (e) { console.error(e); }
+    }
+    const steps = [...document.querySelectorAll('.step')];
+    const ids = steps.map((s) => s.id.replace(/^s-/, ''));
+    const titles = steps.map((s) => (s.querySelector('h1') || {}).textContent || '');
+    const apis = new Map();
+    let cur = -1;
+
+    const prog = document.querySelector('.prog i');
+    const tabs = [...document.querySelectorAll('.tabs button')];
+    const pager = document.getElementById('pager');
+
+    /* index drawer */
+    const drawer = document.getElementById('drawer');
+    const veil = document.getElementById('veil');
+    const lecNames = { 0: 'Start', 1: 'Lecture 1 · Signals', 2: 'Lecture 2 · Time-domain operations and the Dirac impulse', 3: 'Lecture 3 · Discrete-frequency spectrum' };
+    (function buildDrawer() {
+      const head = document.createElement('div');
+      head.innerHTML = '<button class="btn close" type="button" id="close-idx">Close</button>';
+      drawer.append(head);
+      let lec = -1, ol = null;
+      steps.forEach((s, i) => {
+        const L = +s.dataset.lec;
+        if (L !== lec) {
+          lec = L;
+          const h2 = document.createElement('h2'); h2.textContent = lecNames[L]; drawer.append(h2);
+          ol = document.createElement('ol'); drawer.append(ol);
+        }
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.className = 'it'; b.type = 'button'; b.dataset.i = i;
+        b.innerHTML = '<span class="num">' + (s.dataset.sec || '') + '</span><span>' + titles[i] + '</span>';
+        b.addEventListener('click', () => { go(i); toggle(false); });
+        li.append(b); ol.append(li);
+      });
+      document.getElementById('close-idx').addEventListener('click', () => toggle(false));
+    })();
+    function toggle(open) {
+      drawer.hidden = veil.hidden = !open;
+      if (open) { const c = drawer.querySelector('[aria-current=true]'); if (c) c.scrollIntoView({ block: 'center' }); }
+    }
+    document.getElementById('open-idx').addEventListener('click', () => toggle(drawer.hidden));
+    veil.addEventListener('click', () => toggle(false));
+
+    /* home toc buttons and tabs */
+    document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(ids.indexOf(b.dataset.go))));
+    document.querySelector('.brand').addEventListener('click', () => go(0));
+    tabs.forEach((b) => b.addEventListener('click', () => go(steps.findIndex((s) => s.dataset.lec === b.dataset.lec))));
+
+    function go(i, fromHash) {
+      if (i < 0 || i >= steps.length || i === cur) return;
+      if (cur >= 0) {
+        steps[cur].hidden = true;
+        (apis.get(cur) || []).forEach((a) => a.onHide && a.onHide());
+      }
+      cur = i;
+      const s = steps[i];
+      s.hidden = false;
+      if (!apis.has(i)) {
+        const list = [];
+        s.querySelectorAll('.widget').forEach((host) => {
+          const fn = SS.W[host.dataset.w];
+          if (!fn) { host.textContent = 'Figure “' + host.dataset.w + '” is missing.'; return; }
+          try { list.push(fn(host) || {}); }
+          catch (e) { console.error(e); host.textContent = 'This figure could not start: ' + e.message; }
+        });
+        apis.set(i, list);
+      }
+      SS.allPlots.forEach((p) => p.fit());
+      (apis.get(i) || []).forEach((a) => a.onShow && a.onShow());
+      prog.style.width = (i / (steps.length - 1)) * 100 + '%';
+      tabs.forEach((b) => (b.dataset.lec === s.dataset.lec ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      drawer.querySelectorAll('button.it').forEach((b) => (+b.dataset.i === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      renderPager(i);
+      if (!fromHash && location.hash !== '#' + ids[i]) location.hash = ids[i];
+      window.scrollTo(0, 0);
+    }
+    function renderPager(i) {
+      pager.innerHTML = '';
+      if (i > 0) pager.append(mk('pv', 'Previous', titles[i - 1], i - 1));
+      if (i < steps.length - 1) pager.append(mk('nx', 'Next', titles[i + 1], i + 1));
+    }
+    function mk(cls, small, title, target) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = cls;
+      b.innerHTML = '<small>' + small + '</small><b></b>'; b.querySelector('b').textContent = title;
+      b.addEventListener('click', () => go(target)); return b;
+    }
+    const fromHash = () => { const k = ids.indexOf(location.hash.slice(1)); go(k < 0 ? 0 : k, true); };
+    window.addEventListener('hashchange', fromHash);
+    document.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (e.key === 'ArrowRight') go(cur + 1);
+      else if (e.key === 'ArrowLeft') go(cur - 1);
+      else if (e.key === 'Escape') toggle(false);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => SS.allPlots.forEach((p) => p.render()));
+    fromHash();
+  });
+})();
+
+</script>
+</body>
+</html>
